@@ -73,7 +73,7 @@ import Footer from '../components/Footer.astro';
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
-      localStorage.setItem('torobyte-theme', next);
+      localStorage.setItem('torobyte-theme-v2', next);
     });
     const mobileBtn = document.getElementById('mobileMenuBtn');
     const mobileDrawer = document.getElementById('mobileDrawer');
