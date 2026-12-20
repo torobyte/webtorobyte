@@ -19,7 +19,7 @@ export const mainServices = [
     summary:
       'En la rama de soporte y asesoría nos destacamos por cumplir y velar por una pronta respuesta a nuestros clientes.',
     icon: 'headset',
-    image: '/images/mascota/mascota-pulgar.png',
+    image: '/images/mascota/torobot-rmm.png',
     sections: [
       {
         heading: 'Infraestructura y Hardware',
@@ -54,7 +54,7 @@ export const mainServices = [
     summary:
       'Como quiere presentar su empresa a sus clientes y definir una presentación clara.',
     icon: 'layout',
-    image: '/images/mascota/mascota-laptop.png',
+    image: '/images/mascota/torobot-diseno-web.png',
     sections: [
       {
         heading: 'Características del Servicio',
@@ -76,7 +76,7 @@ export const mainServices = [
     title: 'Servicio de Redes y Fibra Óptica',
     summary: 'Cableado Red Interna y cableado estructural fibra óptica.',
     icon: 'network',
-    image: '/images/mascota/mascota-nube.png',
+    image: '/images/mascota/torobot-redes-fibra.png',
     sections: [
       {
         heading: 'Redes LAN y Wireless',
@@ -103,7 +103,7 @@ export const mainServices = [
     summary:
       'No es solo donde se almacena tu sitio web, también tiene múltiples utilidades.',
     icon: 'server',
-    image: '/images/mascota/mascota-servidores.png',
+    image: '/images/mascota/torobot-cloud-hosting.png',
     sections: [
       {
         heading: 'Exclusivo para Clientes de TOROBYTE',
@@ -131,7 +131,7 @@ export const mainServices = [
     summary:
       'Protege tu información, respalda tus datos de manera segura y continua.',
     icon: 'shield',
-    image: '/images/mascota/mascota-escudo.png',
+    image: '/images/mascota/torobot-backup.png',
     sections: [
       {
         heading: 'Protección Continua de Datos',
@@ -152,7 +152,7 @@ export const mainServices = [
     summary:
       'Ajusta tus necesidades para la conexión entre Apps mediante API o sistemas.',
     icon: 'code',
-    image: '/images/mascota/mascota-laptop.png',
+    image: '/images/mascota/torobot-software-api.png',
     sections: [
       {
         heading: 'Tecnologías e Integraciones',
@@ -259,7 +259,7 @@ export const toolsCards = [
   {
     pill: 'Servidores Hosting privado',
     subtitle: 'Hosting Para nuestros Clientes',
-    icon: '/images/mascota/mascota-servidores.png',
+    icon: '/images/mascota/torobot-cloud-hosting.png',
     desc: 'Impulsa tu presencia online con nuestro servicio de Hosting Web: rápido, seguro y siempre disponible. Ideal para sitios corporativos o tiendas online, ofrece soporte técnico, certificados SSL y una gestión sencilla para que tu página esté activa las 24 horas. ¡Tu sitio web, siempre online y al máximo rendimiento!',
     note: 'Servicio Gratuito para clientes con soporte mensual.',
     btnClass: 'btn-blue',
@@ -275,7 +275,7 @@ export const toolsCards = [
   {
     pill: 'VPN Privada',
     subtitle: 'Teletrabajo Sencillo',
-    icon: '/images/mascota/mascota-escudo.png',
+    icon: '/images/mascota/torobot-vpn.png',
     desc: 'Protege tu conexión con nuestro Servicio de VPN Privada: navega de forma segura y anónima, accede a tu red corporativa desde cualquier lugar y protege tus datos con cifrado avanzado. Ideal para empresas y usuarios que buscan privacidad, seguridad y acceso remoto confiable.',
     note: 'Servicio Gratuito para clientes con soporte mensual.',
     btnClass: 'btn-blue',
