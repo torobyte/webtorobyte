@@ -1,0 +1,18 @@
+{
+  "remotoVersion": "v2.3.72",
+  "remotoBadge": "Software propio diseñado por Torobyte para soporte a clientes",
+  "remotoSubtitle": "Desarrollamos nuestro propio software de soporte remoto para asistir a nuestros clientes en Windows, macOS (Apple Silicon e Intel) y Android con conexión LAN-First automática, desbloqueo de sesión, Centro de Diagnóstico interactivo, mantención profunda sin ventanas CMD/Terminal, modo privacidad profesional y videollamadas WebRTC HD 100% bajo servidor propio.",
+  "contacto": {
+    "direccion": "Santiago - Chillán",
+    "correo": "info@torobyte.com",
+    "telefono": "+56 22 840 0444",
+    "whatsapp1": "+56 9 3080 1852",
+    "whatsapp2": "+56 9 5415 9157"
+  },
+  "kpis": [
+    { "value": 99, "label": "Clientes Satisfechos" },
+    { "value": 98, "label": "Servidores en línea" },
+    { "value": 90, "label": "Sitios Web" },
+    { "value": 15, "label": "Servicios no concretados" }
+  ]
+}

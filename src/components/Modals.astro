@@ -10,7 +10,7 @@ import { mainServices, portfolioSites } from '../data/site';
       <div class="modal-body">
         <img src={srv.image} alt={srv.title} class="modal-hero-img" loading="lazy" />
         <h3 id={`title-${srv.id}`}>{srv.title}</h3>
-        <p>{srv.summary}</p>
+        <p>{srv.intro || srv.summary}</p>
         {srv.sections.map((sec) => (
           <>
             <h4>{sec.heading}</h4>

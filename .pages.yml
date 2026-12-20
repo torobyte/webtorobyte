@@ -1,0 +1,142 @@
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: general
+    label: Configuración General, Métricas y Contacto
+    type: file
+    path: src/content/general.json
+    fields:
+      - name: remotoVersion
+        label: Versión de Torobyte Remoto
+        type: string
+      - name: remotoBadge
+        label: Etiqueta destacada Torobyte Remoto
+        type: string
+      - name: remotoSubtitle
+        label: Descripción Torobyte Remoto
+        type: text
+      - name: contacto
+        label: Datos de Contacto
+        type: object
+        fields:
+          - name: direccion
+            label: Dirección
+            type: string
+          - name: correo
+            label: Correo de contacto
+            type: string
+          - name: telefono
+            label: Teléfono
+            type: string
+          - name: whatsapp1
+            label: WhatsApp 1
+            type: string
+          - name: whatsapp2
+            label: WhatsApp 2
+            type: string
+      - name: kpis
+        label: Métricas de Impacto (%)
+        type: object
+        list: true
+        fields:
+          - name: value
+            label: Valor numérico (%)
+            type: number
+          - name: label
+            label: Etiqueta
+            type: string
+
+  - name: servicios
+    label: Servicios Corporativos (Bento Grid y Modales)
+    type: file
+    path: src/content/servicios.json
+    fields:
+      - name: servicios
+        label: Lista de Servicios
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: ID interno (sin espacios)
+            type: string
+          - name: title
+            label: Título del servicio
+            type: string
+          - name: summary
+            label: Resumen en tarjeta Bento
+            type: text
+          - name: tag
+            label: Etiqueta técnica (ej. PHP · JAVA · C#)
+            type: string
+          - name: icon
+            label: Ícono (headset, layout, network, server, shield, code)
+            type: string
+          - name: image
+            label: Ilustración Torobot
+            type: image
+          - name: intro
+            label: Introducción en el modal
+            type: text
+          - name: sections
+            label: Secciones del modal
+            type: object
+            list: true
+            fields:
+              - name: heading
+                label: Subtítulo
+                type: string
+              - name: items
+                label: Puntos / Viñetas
+                type: string
+                list: true
+          - name: restrictions
+            label: Consideraciones y Restricciones
+            type: text
+
+  - name: testimonios
+    label: Testimonios de Clientes
+    type: file
+    path: src/content/testimonios.json
+    fields:
+      - name: testimonios
+        label: Testimonios
+        type: object
+        list: true
+        fields:
+          - name: author
+            label: Nombre del cliente
+            type: string
+          - name: company
+            label: Empresa
+            type: string
+          - name: quote
+            label: Testimonio
+            type: text
+
+  - name: herramientas
+    label: Herramientas Cloud & VPN
+    type: file
+    path: src/content/herramientas.json
+    fields:
+      - name: herramientas
+        label: Tarjetas de Herramientas
+        type: object
+        list: true
+        fields:
+          - name: pill
+            label: Nombre del servicio
+            type: string
+          - name: subtitle
+            label: Subtítulo
+            type: string
+          - name: icon
+            label: Imagen Torobot
+            type: image
+          - name: desc
+            label: Descripción
+            type: text
+          - name: note
+            label: Nota al pie (ej. Gratuito / Cotizar)
+            type: string

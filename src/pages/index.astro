@@ -33,17 +33,6 @@ const bentoMeta = [
   <main>
     <Hero />
 
-    <!-- Client Logos Marquee -->
-    <section class="clients-section" aria-label="Empresas que confían en Torobyte">
-      <div class="clients-marquee">
-        {[...clientLogos, ...clientLogos].map((client) => (
-          <div class="client-logo-item">
-            <img src={client.src} alt={client.name} loading="lazy" />
-          </div>
-        ))}
-      </div>
-    </section>
-
     <!-- Bento Grid Services (#servicios) -->
     <section id="servicios" class="section-pad">
       <div class="container">
@@ -111,7 +100,7 @@ const bentoMeta = [
                       </svg>
                     )}
                   </span>
-                  <span class="bento-tag">{bentoMeta[idx]?.tag}</span>
+                  <span class="bento-tag">{srv.tag || bentoMeta[idx]?.tag}</span>
                 </div>
                 <div class="bento-body-split">
                   <div>
@@ -257,6 +246,17 @@ const bentoMeta = [
             ))}
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- Client Logos Marquee (below Testimonials) -->
+    <section class="clients-section" aria-label="Empresas que confían en Torobyte">
+      <div class="clients-marquee">
+        {[...clientLogos, ...clientLogos].map((client) => (
+          <div class="client-logo-item">
+            <img src={client.src} alt={client.name} loading="lazy" />
+          </div>
+        ))}
       </div>
     </section>
 

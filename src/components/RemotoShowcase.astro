@@ -1,5 +1,5 @@
 ---
-import { remotoFeatures } from '../data/site';
+import { remotoFeatures, generalConfig } from '../data/site';
 ---
 
 <section id="remoto" class="section-pad remoto-section">
@@ -8,13 +8,13 @@ import { remotoFeatures } from '../data/site';
       <div class="reveal">
         <span class="eyebrow">
           <span class="live-pulse" aria-hidden="true"></span>
-          remoto.torobyte.com · v2.3.72
+          {generalConfig.remotoBadge} · {generalConfig.remotoVersion}
         </span>
         <h2 class="section-title">
-          Torobyte Remoto: control, diagnóstico visual y <span class="text-gradient">RMM en un solo lugar</span>
+          Torobyte Remoto: software propio de soporte, diagnóstico visual y <span class="text-gradient">RMM</span>
         </h2>
         <p class="section-sub">
-          Asiste equipos Windows, macOS (Apple Silicon e Intel) y Android con conexión LAN-First automática, desbloqueo de sesión, Centro de Diagnóstico interactivo, mantención profunda sin ventanas CMD/Terminal, modo privacidad profesional y videollamadas WebRTC HD 100% bajo servidor propio.
+          {generalConfig.remotoSubtitle}
         </p>
 
         <div class="remoto-actions">

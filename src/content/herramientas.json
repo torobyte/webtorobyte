@@ -1,0 +1,25 @@
+{
+  "herramientas": [
+    {
+      "pill": "Servidores Hosting privado",
+      "subtitle": "Hosting Para nuestros Clientes",
+      "icon": "/images/mascota/torobot-cloud-hosting.png",
+      "desc": "Impulsa tu presencia online con nuestro servicio de Hosting Web: rápido, seguro y siempre disponible. Ideal para sitios corporativos o tiendas online, ofrece soporte técnico, certificados SSL y una gestión sencilla para que tu página esté activa las 24 horas. ¡Tu sitio web, siempre online y al máximo rendimiento!",
+      "note": "Servicio Gratuito para clientes con soporte mensual."
+    },
+    {
+      "pill": "Servidores Cloud VPS",
+      "subtitle": "Servidores Online 99.9%",
+      "icon": "/images/mascota/mascota-nube.png",
+      "desc": "Potencia tu negocio con nuestro servicio de VPS, un servidor privado virtual confiable y rápido, ideal para alojar tu ERP, aplicaciones y sitios web en un entorno profesional. Disfruta de acceso remoto, alto rendimiento y total compatibilidad con herramientas Microsoft como IIS y SQL Server. ¡Flexibilidad, seguridad y control en la nube!",
+      "note": "Servicio para cotizar"
+    },
+    {
+      "pill": "VPN Privada",
+      "subtitle": "Teletrabajo Sencillo",
+      "icon": "/images/mascota/torobot-vpn.png",
+      "desc": "Protege tu conexión con nuestro Servicio de VPN Privada: navega de forma segura y anónima, accede a tu red corporativa desde cualquier lugar y protege tus datos con cifrado avanzado. Ideal para empresas y usuarios que buscan privacidad, seguridad y acceso remoto confiable.",
+      "note": "Servicio Gratuito para clientes con soporte mensual."
+    }
+  ]
+}

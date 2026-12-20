@@ -1,0 +1,176 @@
+{
+  "servicios": [
+    {
+      "id": "soporte-computacional",
+      "title": "Soporte y asesoría computacional.",
+      "summary": "Soporte prioritario presencial y remoto con nuestro propio software Torobyte Remoto, diseñado exclusivamente para el soporte a clientes.",
+      "tag": "SOFTWARE PROPIO · 24/7",
+      "icon": "headset",
+      "image": "/images/mascota/torobot-rmm.png",
+      "intro": "En la rama de soporte y asesoría nos destacamos por cumplir y velar por una pronta respuesta a nuestros clientes, utilizando nuestro propio software de soporte remoto (Torobyte Remoto) diseñado a medida para asistir equipos de forma rápida, visual y 100% segura.",
+      "sections": [
+        {
+          "heading": "Soporte Remoto con Software Propio (Torobyte Remoto)",
+          "items": [
+            "Asistencia inmediata mediante nuestro software propio Torobyte Remoto, diseñado específicamente para el soporte técnico a clientes sin depender de terceros.",
+            "Conexión cifrada LAN-First, diagnóstico visual en segundo plano y soporte rápido por código de 6 dígitos en remoto.torobyte.com/rapido.",
+            "Mantenciones preventivas y correctivas sin interrumpir el trabajo del usuario."
+          ]
+        },
+        {
+          "heading": "Infraestructura y Hardware",
+          "items": [
+            "Mantención preventiva y correctiva de estaciones de trabajo, notebooks y servidores.",
+            "Diagnóstico, reparación y actualización de componentes físicos y periféricos.",
+            "Asesoría experta en adquisición de equipamiento TI acorde a cada necesidad."
+          ]
+        },
+        {
+          "heading": "Software, Aplicaciones y Redes",
+          "items": [
+            "Instalación, licenciamiento y configuración de sistemas operativos Windows, macOS y Linux.",
+            "Eliminación de malware, optimización de rendimiento y configuración de correos corporativos.",
+            "Resolución de incidencias en redes LAN, Wi-Fi corporativo, VPN e impresoras en red."
+          ]
+        }
+      ],
+      "restrictions": "Los alcances, horarios y tiempos de respuesta (SLA) se ajustan al plan de soporte mensual contratado por cada empresa."
+    },
+    {
+      "id": "diseno-web",
+      "title": "Diseño Sitios Web corporativos",
+      "summary": "Como quiere presentar su empresa a sus clientes y definir una presentación clara, rápida y segura.",
+      "tag": "ASTRO · SEO · ALTA VELOCIDAD",
+      "icon": "layout",
+      "image": "/images/mascota/torobot-diseno-web.png",
+      "intro": "Diseñamos sitios web corporativos modernos, rápidos y seguros para proyectar una imagen profesional de alto impacto.",
+      "sections": [
+        {
+          "heading": "Características del Servicio",
+          "items": [
+            "Diseño moderno, responsivo y adaptado a celulares, tablets y escritorio.",
+            "Arquitectura segura, rápida y libre de vulnerabilidades heredadas.",
+            "Optimización SEO técnica inicial para mejorar visibilidad en buscadores.",
+            "Integración con formularios seguros, WhatsApp Business y analítica web.",
+            "Certificado SSL incluido y asesoría en identidad visual corporativa.",
+            "Acompañamiento junto a nuestro socio tecnológico Oing Digital."
+          ]
+        }
+      ],
+      "restrictions": "Los textos corporativos, fotografías específicas y dominios registrados por el cliente se coordinan al inicio del proyecto."
+    },
+    {
+      "id": "red-fibra",
+      "title": "Servicio de Redes y Fibra Óptica",
+      "summary": "Cableado Red Interna y cableado estructural fibra óptica de alta velocidad.",
+      "tag": "CAT6A · FIBRA · VLAN",
+      "icon": "network",
+      "image": "/images/mascota/torobot-redes-fibra.png",
+      "intro": "Diseñamos, instalamos y certificamos redes empresariales estables y ordenadas para oficinas, bodegas y plantas.",
+      "sections": [
+        {
+          "heading": "Redes LAN y Wireless",
+          "items": [
+            "Diseño e implementación de cableado estructurado Cat 6 / Cat 6A con ordenamiento de racks.",
+            "Despliegue de redes Wi-Fi empresariales de alta densidad y segmentación VLAN.",
+            "Configuración de firewalls, routers corporativos y balanceo de enlaces."
+          ]
+        },
+        {
+          "heading": "Fibra Óptica",
+          "items": [
+            "Tendido, fusión y certificación de enlaces de fibra óptica para oficinas y plantas.",
+            "Interconexión de alta velocidad entre edificios y salas de servidores."
+          ]
+        }
+      ],
+      "restrictions": "Requiere visita técnica previa de factibilidad para dimensionar canalización, distancia y materiales."
+    },
+    {
+      "id": "hosting-empresa",
+      "title": "Servicio Hosting Empresa",
+      "summary": "No es solo donde se almacena tu sitio web, también tiene múltiples utilidades corporativas.",
+      "tag": "NVME · SSL · CORREO EMPRESA",
+      "icon": "server",
+      "image": "/images/mascota/torobot-cloud-hosting.png",
+      "intro": "Infraestructura exclusiva de hosting empresarial con soporte directo de nuestro equipo TI.",
+      "sections": [
+        {
+          "heading": "Exclusivo para Clientes de TOROBYTE",
+          "items": [
+            "Alojamiento web de alto rendimiento con discos SSD/NVMe y certificados SSL.",
+            "Cuentas de correo corporativo con protección antispam y respaldo diario.",
+            "Monitoreo permanente 24/7 y gestión técnica directa sin intermediarios.",
+            "Servicio gratuito para clientes con plan de soporte mensual activo."
+          ]
+        },
+        {
+          "heading": "Ventajas Principales",
+          "items": [
+            "Soporte directo en español con el mismo equipo que administra tu TI.",
+            "Alta disponibilidad y migración asistida sin caídas de servicio."
+          ]
+        }
+      ],
+      "restrictions": "Beneficio gratuito sujeto a mantención de plan de soporte mensual vigente; también disponible en modalidad independiente."
+    },
+    {
+      "id": "respaldos-remotos",
+      "title": "Backups remotos para equipos y servidores (24/7 + cifrado)",
+      "summary": "Protege tu información, respalda tus datos de manera segura y continua con historial.",
+      "tag": "AES-256 · HISTORIAL 24/7",
+      "icon": "shield",
+      "image": "/images/mascota/torobot-backup.png",
+      "intro": "Resguardamos la información crítica de tus servidores y equipos con copias cifradas y monitoreo diario.",
+      "sections": [
+        {
+          "heading": "Protección Continua de Datos",
+          "items": [
+            "Respaldo automatizado 24/7 con cifrado de grado empresarial AES-256.",
+            "Historial de versiones para recuperación rápida ante borrados accidentales o ransomware.",
+            "Respaldo gratuito de bases de datos para servidores bajo administración mensual.",
+            "Monitoreo diario del estado de cada copia y alertas inmediatas ante fallos."
+          ]
+        }
+      ],
+      "restrictions": "La retención y cuota de almacenamiento se definen según el volumen de datos críticos de cada empresa."
+    },
+    {
+      "id": "desarrollo-software",
+      "title": "Desarrollo Software a medida",
+      "summary": "Aplicaciones web, sistemas internos e integraciones API en PHP, Java, C#, JavaScript, React.js, SQL, LINQ, T-SQL, FoxPro y COBOL.",
+      "tag": "PHP · JAVA · C# · REACT · SQL · COBOL",
+      "icon": "code",
+      "image": "/images/mascota/torobot-software-api.png",
+      "intro": "En Torobyte desarrollamos soluciones a medida que se adaptan a los procesos y necesidades de tu empresa. Creamos aplicaciones web, sistemas internos e integraciones empresariales seguras, modernas y escalables.",
+      "sections": [
+        {
+          "heading": "Tecnologías",
+          "items": [
+            "Trabajamos con los principales lenguajes y frameworks del mercado: PHP, Java, C#, JavaScript, React.js, jQuery, SQL, LINQ y Transact-SQL.",
+            "Además contamos con experiencia en FoxPro y COBOL para modernización de sistemas heredados."
+          ]
+        },
+        {
+          "heading": "Servicios",
+          "items": [
+            "Desarrollo de aplicaciones web y sistemas de gestión.",
+            "Integraciones con ERP, CRM y APIs corporativas.",
+            "Migración y actualización de sistemas antiguos a entornos modernos.",
+            "Diseño y desarrollo de bases de datos SQL y T-SQL.",
+            "Automatización y digitalización de procesos empresariales."
+          ]
+        },
+        {
+          "heading": "Beneficios",
+          "items": [
+            "Software escalable y seguro, adaptado a tus procesos.",
+            "Entrega por etapas y soporte técnico directo Torobyte.",
+            "Integración total con tus sistemas y plataformas existentes."
+          ]
+        }
+      ],
+      "restrictions": "Cada desarrollo inicia con levantamiento funcional, estimación de horas y carta Gantt acordada con el cliente."
+    }
+  ]
+}

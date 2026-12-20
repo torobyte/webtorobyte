@@ -1,0 +1,24 @@
+{
+  "testimonios": [
+    {
+      "author": "Ana Orozco",
+      "company": "Belmax Consultores",
+      "quote": "Hemos trabajado con la empresa Torobyte hace muchos años, el servicio y la calidez de sus asesores es de excelencia. Nos sentimos seguros y respaldados, siempre dan respuestas oportunas y certeras."
+    },
+    {
+      "author": "Victor Aguilera",
+      "company": "AC Consultores",
+      "quote": "AC Consultores Limitada como empresa de Asesorías en Gestión llevamos más de 5 años trabajando con Torobyte como nuestro proveedor de servicios TI, y la experiencia ha sido sobresaliente. Su equipo nos ha brindado soluciones confiables en hosting, telecomunicaciones, diseño web y soporte de servidores, siempre con una atención rápida y personalizada. Torobyte se ha convertido en un socio estratégico clave para nuestro crecimiento y transformación digital."
+    },
+    {
+      "author": "Carmen Gloria Lizana",
+      "company": "Inversiones VDA",
+      "quote": "Torobyte ha sido un pilar fundamental en nuestra empresa, impulsándonos a conseguir la innovación necesaria para destacar en el rubro. Es una empresa seria, responsable y muy comprometida con su trabajo, brindando un servicio de excelencia y rapidez acorde al día a día. Sin duda recomiendo 100% sus servicios."
+    },
+    {
+      "author": "Juan Martinez",
+      "company": "Serviempresas",
+      "quote": "Trabajamos con Torobyte hace algunos años, han sido increíbles en solucionar rápidamente los conflictos o caídas propios del sistema de nuestra página web, correos o todo lo relacionado con Servidores."
+    }
+  ]
+}

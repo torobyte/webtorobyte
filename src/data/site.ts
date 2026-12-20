@@ -1,3 +1,8 @@
+import serviciosData from '../content/servicios.json';
+import generalData from '../content/general.json';
+import testimoniosData from '../content/testimonios.json';
+import herramientasData from '../content/herramientas.json';
+
 export const clientLogos = [
   { name: 'Albatros Cargo', src: '/images/clients/albatros.png' },
   { name: 'Medovic', src: '/images/clients/medovic.png' },
@@ -12,187 +17,17 @@ export const clientLogos = [
   { name: 'Mágica', src: '/images/clients/magica.png' },
 ];
 
-export const mainServices = [
-  {
-    id: 'soporte-computacional',
-    title: 'Soporte y asesoría computacional.',
-    summary:
-      'En la rama de soporte y asesoría nos destacamos por cumplir y velar por una pronta respuesta a nuestros clientes.',
-    icon: 'headset',
-    image: '/images/mascota/torobot-rmm.png',
-    sections: [
-      {
-        heading: 'Infraestructura y Hardware',
-        items: [
-          'Mantención preventiva y correctiva de estaciones de trabajo, notebooks y servidores.',
-          'Diagnóstico, reparación y actualización de componentes físicos y periféricos.',
-          'Asesoría experta en adquisición de equipamiento TI acorde a cada necesidad.',
-        ],
-      },
-      {
-        heading: 'Software y Aplicaciones',
-        items: [
-          'Instalación, licenciamiento y configuración de sistemas operativos Windows, macOS y Linux.',
-          'Soporte remoto inmediato con nuestra plataforma propia Torobyte Remoto y asistencia en terreno.',
-          'Eliminación de malware, optimización de rendimiento y configuración de correos corporativos.',
-        ],
-      },
-      {
-        heading: 'Redes y Conectividad',
-        items: [
-          'Resolución de incidencias en redes LAN, Wi-Fi corporativo, VPN e impresoras en red.',
-          'Monitoreo proactivo para garantizar la continuidad operativa de su empresa.',
-        ],
-      },
-    ],
-    restrictions:
-      'Los alcances, horarios y tiempos de respuesta (SLA) se ajustan al plan de soporte mensual contratado por cada empresa.',
-  },
-  {
-    id: 'diseno-web',
-    title: 'Diseño Sitios Web corporativos',
-    summary:
-      'Como quiere presentar su empresa a sus clientes y definir una presentación clara.',
-    icon: 'layout',
-    image: '/images/mascota/torobot-diseno-web.png',
-    sections: [
-      {
-        heading: 'Características del Servicio',
-        items: [
-          'Diseño moderno, responsivo y adaptado a celulares, tablets y escritorio.',
-          'Arquitectura segura, rápida y libre de vulnerabilidades heredadas.',
-          'Optimización SEO técnica inicial para mejorar visibilidad en buscadores.',
-          'Integración con formularios seguros, WhatsApp Business y analítica web.',
-          'Certificado SSL incluido y asesoría en identidad visual corporativa.',
-          'Acompañamiento junto a nuestro socio tecnológico Oing Digital.',
-        ],
-      },
-    ],
-    restrictions:
-      'Los textos corporativos, fotografías específicas y dominios registrados por el cliente se coordinan al inicio del proyecto.',
-  },
-  {
-    id: 'red-fibra',
-    title: 'Servicio de Redes y Fibra Óptica',
-    summary: 'Cableado Red Interna y cableado estructural fibra óptica.',
-    icon: 'network',
-    image: '/images/mascota/torobot-redes-fibra.png',
-    sections: [
-      {
-        heading: 'Redes LAN y Wireless',
-        items: [
-          'Diseño e implementación de cableado estructurado Cat 6 / Cat 6A con ordenamiento de racks.',
-          'Despliegue de redes Wi-Fi empresariales de alta densidad y segmentación VLAN.',
-          'Configuración de firewalls, routers corporativos y balanceo de enlaces.',
-        ],
-      },
-      {
-        heading: 'Fibra Óptica',
-        items: [
-          'Tendido, fusión y certificación de enlaces de fibra óptica para oficinas y plantas.',
-          'Interconexión de alta velocidad entre edificios y salas de servidores.',
-        ],
-      },
-    ],
-    restrictions:
-      'Requiere visita técnica previa de factibilidad para dimensionar canalización, distancia y materiales.',
-  },
-  {
-    id: 'hosting-empresa',
-    title: 'Servicio Hosting Empresa',
-    summary:
-      'No es solo donde se almacena tu sitio web, también tiene múltiples utilidades.',
-    icon: 'server',
-    image: '/images/mascota/torobot-cloud-hosting.png',
-    sections: [
-      {
-        heading: 'Exclusivo para Clientes de TOROBYTE',
-        items: [
-          'Alojamiento web de alto rendimiento con discos SSD/NVMe y certificados SSL.',
-          'Cuentas de correo corporativo con protección antispam y respaldo diario.',
-          'Monitoreo permanente 24/7 y gestión técnica directa sin intermediarios.',
-          'Servicio gratuito para clientes con plan de soporte mensual activo.',
-        ],
-      },
-      {
-        heading: 'Ventajas Principales',
-        items: [
-          'Soporte directo en español con el mismo equipo que administra tu TI.',
-          'Alta disponibilidad y migración asistida sin caídas de servicio.',
-        ],
-      },
-    ],
-    restrictions:
-      'Beneficio gratuito sujeto a mantención de plan de soporte mensual vigente; también disponible en modalidad independiente.',
-  },
-  {
-    id: 'respaldos-remotos',
-    title: 'Backups remotos para equipos y servidores (24/7 + cifrado)',
-    summary:
-      'Protege tu información, respalda tus datos de manera segura y continua.',
-    icon: 'shield',
-    image: '/images/mascota/torobot-backup.png',
-    sections: [
-      {
-        heading: 'Protección Continua de Datos',
-        items: [
-          'Respaldo automatizado 24/7 con cifrado de grado empresarial AES-256.',
-          'Historial de versiones para recuperación rápida ante borrados accidentales o ransomware.',
-          'Respaldo gratuito de bases de datos para servidores bajo administración mensual.',
-          'Monitoreo diario del estado de cada copia y alertas inmediatas ante fallos.',
-        ],
-      },
-    ],
-    restrictions:
-      'La retención y cuota de almacenamiento se definen según el volumen de datos críticos de cada empresa.',
-  },
-  {
-    id: 'desarrollo-software',
-    title: 'Desarrollo Software a medida',
-    summary:
-      'Ajusta tus necesidades para la conexión entre Apps mediante API o sistemas.',
-    icon: 'code',
-    image: '/images/mascota/torobot-software-api.png',
-    sections: [
-      {
-        heading: 'Tecnologías e Integraciones',
-        items: [
-          'Desarrollo de aplicaciones web, APIs REST e integraciones entre ERP, CRM y facturación.',
-          'Stack moderno y soporte de sistemas legados: PHP, Java, C#, JavaScript, React.js, jQuery, TypeScript.',
-          'Bases de datos y migración: SQL Server, T-SQL, LINQ, MySQL, PostgreSQL, FoxPro y COBOL.',
-          'Automatización de reportes, flujos internos y herramientas corporativas a medida.',
-        ],
-      },
-    ],
-    restrictions:
-      'Cada desarrollo inicia con levantamiento funcional, estimación de horas y carta Gantt acordada con el cliente.',
-  },
-];
-
-export const remotoTrustItems = [
-  {
-    title: 'LAN-First y E2EE',
-    desc: 'Red local automática + cifrado DTLS-SRTP de extremo a extremo.',
-  },
-  {
-    title: 'Diagnóstico Visual en Vivo',
-    desc: 'Equipo, procesos y red interactivos sin interrumpir al usuario.',
-  },
-  {
-    title: 'Multi-monitor y 48 kHz Opus',
-    desc: 'Windows, macOS Apple Silicon/Intel y Android.',
-  },
-  {
-    title: 'Marca Blanca para Empresas',
-    desc: 'Tu dominio, tus apps, tu mascota y tus clientes en servidor propio.',
-  },
-];
+export const mainServices = serviciosData.servicios;
+export const generalConfig = generalData;
+export const testimonials = testimoniosData.testimonios;
+export const kpis = generalData.kpis;
+export const toolsCards = herramientasData.herramientas;
 
 export const remotoFeatures = [
   {
-    title: 'Control Remoto LAN-First y Multi-Monitor',
-    desc: 'Conexión directa ultrarrápida a 60 FPS con modo texto ultra-nítido, transferencia de archivos, impresión y desbloqueo de sesión remoto.',
-    tags: ['LAN-First UDP', 'Multi-pantalla', 'Wake-on-LAN'],
+    title: 'Software Propio Diseñado para Clientes',
+    desc: 'Plataforma desarrollada 100% por Torobyte para asistir a nuestros clientes con conexión LAN-First a 60 FPS, multi-pantalla y sin depender de terceros.',
+    tags: ['Software Propio', 'LAN-First UDP', 'Multi-pantalla'],
   },
   {
     title: 'Centro de Diagnóstico Sincronizado',
@@ -218,67 +53,6 @@ export const remotoFeatures = [
     title: 'Seguridad Corporativa y Marca Blanca',
     desc: 'Bóveda AES-256-GCM, 2FA TOTP, Cloudflare Turnstile, bloqueo del agente Host y plataforma 100% personalizable en tu propio servidor.',
     tags: ['AES-256-GCM', '2FA + Turnstile', 'White-Label'],
-  },
-];
-
-export const testimonials = [
-  {
-    author: 'Ana Orozco',
-    company: 'Belmax Consultores',
-    quote:
-      'Hemos trabajado con la empresa Torobyte hace muchos años, el servicio y la calidez de sus asesores es de excelencia. Nos sentimos seguros y respaldados, siempre dan respuestas oportunas y certeras.',
-  },
-  {
-    author: 'Victor Aguilera',
-    company: 'AC Consultores',
-    quote:
-      'AC Consultores Limitada como empresa de Asesorías en Gestión llevamos más de 5 años trabajando con Torobyte como nuestro proveedor de servicios TI, y la experiencia ha sido sobresaliente. Su equipo nos ha brindado soluciones confiables en hosting, telecomunicaciones, diseño web y soporte de servidores, siempre con una atención rápida y personalizada. Torobyte se ha convertido en un socio estratégico clave para nuestro crecimiento y transformación digital.',
-  },
-  {
-    author: 'Carmen Gloria Lizana',
-    company: 'Inversiones VDA',
-    quote:
-      'Torobyte ha sido un pilar fundamental en nuestra empresa, impulsándonos a conseguir la innovación necesaria para destacar en el rubro. Es una empresa seria, responsable y muy comprometida con su trabajo, brindando un servicio de excelencia y rapidez acorde al día a día. Sin duda recomiendo 100% sus servicios.',
-  },
-  {
-    author: 'Juan Martinez',
-    company: 'Serviempresas',
-    quote:
-      'Trabajamos con Torobyte hace algunos años, han sido increíbles en solucionar rápidamente los conflictos o caídas propios del sistema de nuestra página web, correos o todo lo relacionado con Servidores.',
-  },
-];
-
-export const kpis = [
-  { value: 99, label: 'Clientes Satisfechos' },
-  { value: 98, label: 'Servidores en línea' },
-  { value: 90, label: 'Sitios Web' },
-  { value: 15, label: 'Servicios no concretados' },
-];
-
-export const toolsCards = [
-  {
-    pill: 'Servidores Hosting privado',
-    subtitle: 'Hosting Para nuestros Clientes',
-    icon: '/images/mascota/torobot-cloud-hosting.png',
-    desc: 'Impulsa tu presencia online con nuestro servicio de Hosting Web: rápido, seguro y siempre disponible. Ideal para sitios corporativos o tiendas online, ofrece soporte técnico, certificados SSL y una gestión sencilla para que tu página esté activa las 24 horas. ¡Tu sitio web, siempre online y al máximo rendimiento!',
-    note: 'Servicio Gratuito para clientes con soporte mensual.',
-    btnClass: 'btn-blue',
-  },
-  {
-    pill: 'Servidores Cloud VPS',
-    subtitle: 'Servidores Online 99.9%',
-    icon: '/images/mascota/mascota-nube.png',
-    desc: 'Potencia tu negocio con nuestro servicio de VPS, un servidor privado virtual confiable y rápido, ideal para alojar tu ERP, aplicaciones y sitios web en un entorno profesional. Disfruta de acceso remoto, alto rendimiento y total compatibilidad con herramientas Microsoft como IIS y SQL Server. ¡Flexibilidad, seguridad y control en la nube!',
-    note: 'Servicio para cotizar',
-    btnClass: 'btn-cyan',
-  },
-  {
-    pill: 'VPN Privada',
-    subtitle: 'Teletrabajo Sencillo',
-    icon: '/images/mascota/torobot-vpn.png',
-    desc: 'Protege tu conexión con nuestro Servicio de VPN Privada: navega de forma segura y anónima, accede a tu red corporativa desde cualquier lugar y protege tus datos con cifrado avanzado. Ideal para empresas y usuarios que buscan privacidad, seguridad y acceso remoto confiable.',
-    note: 'Servicio Gratuito para clientes con soporte mensual.',
-    btnClass: 'btn-blue',
   },
 ];
 
