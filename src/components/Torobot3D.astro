@@ -14,7 +14,7 @@
   <canvas id="torobot3dCanvas" class="torobot-3d-canvas" aria-label="Mascota Torobot en 3D interactivo"></canvas>
   <span class="torobot-3d-hint" id="torobot3dHint">
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
-    3D Interactivo · Arrastra para girar
+    3D Interactivo · Arrastra o haz clic
   </span>
 </div>
 
@@ -39,23 +39,22 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.15;
 
       const scene = new THREE.Scene();
 
-      // Studio-grade environment reflections (Apple Pro glossy plastic/metal look)
+      // Studio-grade environment reflections
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       pmrem.dispose();
 
       const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
-      camera.position.set(0, 0.12, 4.2);
+      camera.position.set(0, 0.12, 4.35);
 
-      // Cinematic Lighting: soft key + electric blue fill + cyan rim
-      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
-      scene.add(ambient);
+      // Cinematic Lighting
+      scene.add(new THREE.AmbientLight(0xffffff, 0.7));
 
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
       keyLight.position.set(3.5, 5, 4.5);
       scene.add(keyLight);
 
@@ -63,9 +62,55 @@
       rimCyan.position.set(-4, 2.5, -2.5);
       scene.add(rimCyan);
 
-      const fillBlue = new THREE.PointLight(0x3b82f6, 3.2, 12);
+      const fillBlue = new THREE.PointLight(0x3b82f6, 3.0, 12);
       fillBlue.position.set(2.8, -1.5, 2.2);
       scene.add(fillBlue);
+
+      // Holographic tech rings under Torobot
+      const holoGroup = new THREE.Group();
+      holoGroup.position.y = -1.16;
+      scene.add(holoGroup);
+
+      const ringGeo1 = new THREE.TorusGeometry(0.92, 0.012, 16, 72);
+      const ringMat1 = new THREE.MeshBasicMaterial({
+        color: 0x06b6d4,
+        transparent: true,
+        opacity: 0.55,
+      });
+      const ring1 = new THREE.Mesh(ringGeo1, ringMat1);
+      ring1.rotation.x = Math.PI / 2;
+      holoGroup.add(ring1);
+
+      const ringGeo2 = new THREE.TorusGeometry(1.18, 0.008, 12, 64);
+      const ringMat2 = new THREE.MeshBasicMaterial({
+        color: 0x3b82f6,
+        transparent: true,
+        opacity: 0.35,
+      });
+      const ring2 = new THREE.Mesh(ringGeo2, ringMat2);
+      ring2.rotation.x = Math.PI / 2;
+      holoGroup.add(ring2);
+
+      // Orbiting energy particles around Torobot
+      const particleCount = 26;
+      const pPositions = new Float32Array(particleCount * 3);
+      for (let i = 0; i < particleCount; i++) {
+        const angle = (i / particleCount) * Math.PI * 2;
+        const radius = 1.05 + Math.random() * 0.55;
+        pPositions[i * 3] = Math.cos(angle) * radius;
+        pPositions[i * 3 + 1] = (Math.random() - 0.5) * 1.9;
+        pPositions[i * 3 + 2] = Math.sin(angle) * radius;
+      }
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+      const pMat = new THREE.PointsMaterial({
+        color: 0x38bdf8,
+        size: 0.045,
+        transparent: true,
+        opacity: 0.78,
+      });
+      const particles = new THREE.Points(pGeo, pMat);
+      scene.add(particles);
 
       const pivot = new THREE.Group();
       scene.add(pivot);
@@ -73,14 +118,15 @@
       let loaded = false;
       let isVisible = true;
       let dragging = false;
+      let dragDist = 0;
       let prevX = 0;
       let prevY = 0;
-      let targetRotY = 0;
-      let targetRotX = 0;
       let userOffsetY = 0;
       let userOffsetX = 0;
       let pointerNormX = 0;
       let pointerNormY = 0;
+      let celebrateProgress = 0; // 0..1 joyful jump + 360 spin on click
+      let mixer: THREE.AnimationMixer | null = null;
 
       function resize() {
         const w = stage!.clientWidth || 440;
@@ -98,7 +144,6 @@
         (gltf) => {
           const model = gltf.scene;
 
-          // Normalize scale & center cleanly
           const box = new THREE.Box3().setFromObject(model);
           const size = new THREE.Vector3();
           const center = new THREE.Vector3();
@@ -106,20 +151,25 @@
           box.getCenter(center);
 
           const maxDim = Math.max(size.x, size.y, size.z) || 1;
-          const scale = 2.18 / maxDim;
+          const scale = 2.15 / maxDim;
           model.scale.setScalar(scale);
           model.position.sub(center.multiplyScalar(scale));
 
-          // Enhance subtle sheen on PBR materials
           model.traverse((obj) => {
             if ((obj as THREE.Mesh).isMesh) {
               const mesh = obj as THREE.Mesh;
               const mat = mesh.material as THREE.MeshStandardMaterial;
               if (mat && 'envMapIntensity' in mat) {
-                mat.envMapIntensity = 1.25;
+                mat.envMapIntensity = 1.2;
               }
             }
           });
+
+          // Automatically play embedded skeletal animations if present
+          if (gltf.animations && gltf.animations.length > 0) {
+            mixer = new THREE.AnimationMixer(model);
+            gltf.animations.forEach((clip) => mixer!.clipAction(clip).play());
+          }
 
           pivot.add(model);
           loaded = true;
@@ -128,14 +178,13 @@
           if (hint) hint.classList.add('visible');
         },
         undefined,
-        () => {
-          // Keep crisp PNG fallback if GLB fails
-        },
+        () => {},
       );
 
-      // Drag to spin 360°
+      // Drag to spin 360° or Click for joyful jump + spin
       canvas.addEventListener('pointerdown', (e) => {
         dragging = true;
+        dragDist = 0;
         prevX = e.clientX;
         prevY = e.clientY;
         canvas.setPointerCapture(e.pointerId);
@@ -144,15 +193,20 @@
         if (!dragging) return;
         const dx = e.clientX - prevX;
         const dy = e.clientY - prevY;
+        dragDist += Math.hypot(dx, dy);
         prevX = e.clientX;
         prevY = e.clientY;
         userOffsetY += dx * 0.011;
         userOffsetX = Math.max(-0.45, Math.min(0.45, userOffsetX + dy * 0.008));
       });
-      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointerup', () => {
+        if (dragging && dragDist < 6 && celebrateProgress === 0) {
+          celebrateProgress = 0.001;
+        }
+        dragging = false;
+      });
       canvas.addEventListener('pointercancel', () => { dragging = false; });
 
-      // Gentle cursor gaze tracking across viewport
       window.addEventListener(
         'pointermove',
         (e) => {
@@ -174,17 +228,46 @@
         requestAnimationFrame(animate);
         if (!loaded || !isVisible) return;
 
-        const t = clock.getElapsedTime();
-        if (!reduceMotion) {
-          pivot.position.y = Math.sin(t * 1.8) * 0.085;
+        const dt = Math.min(clock.getDelta(), 0.05);
+        const t = clock.elapsedTime;
+
+        if (mixer) mixer.update(dt);
+
+        // Joyful click jump + 360° spin animation
+        let jumpY = 0;
+        let spinBonus = 0;
+        if (celebrateProgress > 0) {
+          celebrateProgress = Math.min(1, celebrateProgress + dt * 1.15);
+          jumpY = Math.sin(celebrateProgress * Math.PI) * 0.36;
+          spinBonus = (1 - Math.pow(1 - celebrateProgress, 3)) * Math.PI * 2;
+          fillBlue.intensity = 3.0 + Math.sin(celebrateProgress * Math.PI) * 4.0;
+          if (celebrateProgress >= 1) {
+            celebrateProgress = 0;
+            fillBlue.intensity = 3.0;
+          }
         }
 
-        const idleSway = reduceMotion ? 0 : Math.sin(t * 0.65) * 0.14;
-        targetRotY = userOffsetY + pointerNormX * 0.34 + idleSway;
-        targetRotX = userOffsetX + pointerNormY * 0.16;
+        if (!reduceMotion) {
+          // Organic hover + subtle breathing scale
+          pivot.position.y = Math.sin(t * 1.9) * 0.095 + jumpY;
+          const breath = 1 + Math.sin(t * 2.6) * 0.014;
+          pivot.scale.set(breath, 1 + Math.sin(t * 2.6) * 0.02, breath);
+          pivot.rotation.z = Math.sin(t * 1.3) * 0.045;
 
-        pivot.rotation.y += (targetRotY - pivot.rotation.y) * 0.08;
-        pivot.rotation.x += (targetRotX - pivot.rotation.x) * 0.08;
+          // Holographic rings & particles
+          ring1.rotation.z = t * 0.6;
+          ring2.rotation.z = -t * 0.4;
+          ring1.scale.setScalar(1 + Math.sin(t * 2.2) * 0.04);
+          particles.rotation.y = t * 0.28;
+          particles.position.y = Math.sin(t * 1.2) * 0.06;
+        }
+
+        const idleSway = reduceMotion ? 0 : Math.sin(t * 0.8) * 0.2;
+        const targetRotY = userOffsetY + pointerNormX * 0.38 + idleSway + spinBonus;
+        const targetRotX = userOffsetX + pointerNormY * 0.16;
+
+        pivot.rotation.y += (targetRotY - pivot.rotation.y) * 0.09;
+        pivot.rotation.x += (targetRotX - pivot.rotation.x) * 0.09;
 
         renderer.render(scene, camera);
       }
