@@ -1451,10 +1451,11 @@ section[id] {
 }
 
 .tool-icon {
-  height: 76px;
+  height: 128px;
   width: auto;
   object-fit: contain;
   margin-bottom: 18px;
+  filter: drop-shadow(0 12px 20px rgba(1, 96, 231, 0.14));
 }
 
 .tool-subtitle {
