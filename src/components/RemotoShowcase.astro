@@ -1,0 +1,155 @@
+---
+import { remotoTrustItems, remotoFeatures } from '../data/site';
+---
+
+<section id="remoto" class="remoto-section">
+  <div class="container">
+    <div class="remoto-hero-grid">
+      <div>
+        <span class="remoto-status-pill">
+          <span class="nav-live-dot" aria-hidden="true"></span>
+          Torobyte Remoto · v2.3.72 · En línea en remoto.torobyte.com
+        </span>
+        <h2 class="section-title">
+          Control remoto, diagnóstico visual y mantención TI{' '}
+          <span class="hero-title-gradient">en una sola plataforma</span>
+        </h2>
+        <p class="section-subtitle">
+          Asiste equipos Windows, macOS (Apple Silicon e Intel) y Android con conexión LAN-First automática, desbloqueo de sesión, Centro de Diagnóstico sincronizado y visual, mantención profunda interactiva, modo privacidad profesional y videollamadas WebRTC HD 100% bajo servidor propio.
+        </p>
+
+        <div class="remoto-actions">
+          <a
+            href="https://remoto.torobyte.com/rapido"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-solid btn-solid-primary"
+          >
+            Soporte Rápido (Código 6 dígitos) →
+          </a>
+          <a
+            href="https://remoto.torobyte.com/#descargas"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-solid btn-solid-outline"
+          >
+            Descargar Full / Host
+          </a>
+          <a
+            href="https://remoto.torobyte.com/portal"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-solid btn-solid-outline"
+          >
+            Portal Técnicos
+          </a>
+        </div>
+      </div>
+
+      <div>
+        <div class="remoto-mockup-card" aria-label="Vista previa Centro de Diagnóstico y RMM Torobyte Remoto">
+          <div class="mockup-header">
+            <span class="mockup-title">Centro de Diagnóstico &amp; RMM · Equipo Corporativo</span>
+            <span class="mockup-status">
+              <span class="nav-live-dot" aria-hidden="true"></span>
+              En línea · LAN Directa
+            </span>
+          </div>
+
+          <div class="mockup-stats">
+            <div class="mockup-stat">
+              <div class="mockup-stat-label">CPU</div>
+              <div class="mockup-stat-val">24%</div>
+            </div>
+            <div class="mockup-stat">
+              <div class="mockup-stat-label">Memoria RAM</div>
+              <div class="mockup-stat-val">7.2 / 16 GB</div>
+            </div>
+            <div class="mockup-stat">
+              <div class="mockup-stat-label">Disco (C:)</div>
+              <div class="mockup-stat-val">62% usado</div>
+            </div>
+          </div>
+
+          <div class="mockup-rows">
+            <div class="mockup-row">
+              <span>Mantención Profunda · Sin CMD/Terminal (15 s)</span>
+              <span class="mockup-pill">▶ Ejecutar</span>
+            </div>
+            <div class="mockup-row">
+              <span>Alerta Proactiva · Disco C: al 92% (Telegram / Mail)</span>
+              <span class="mockup-pill ok">✓ Enviada</span>
+            </div>
+            <div class="mockup-row">
+              <span>Mantención Dominical · 14/14 equipos</span>
+              <span class="mockup-pill ok">✓ Reporte HTML</span>
+            </div>
+            <div class="mockup-row">
+              <span>Pizarra Vectorial 60 FPS · Modo Privacidad</span>
+              <span class="mockup-pill">LAN-First E2EE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4-Card Trust Strip -->
+    <div class="remoto-trust-grid">
+      {remotoTrustItems.map((item) => (
+        <div class="remoto-trust-card">
+          <div class="remoto-trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <polyline points="9 12 11 14 15 10" />
+            </svg>
+          </div>
+          <div>
+            <h4>{item.title}</h4>
+            <p>{item.desc}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+
+    <!-- 6 Capabilities Grid -->
+    <div class="remoto-features-grid">
+      {remotoFeatures.map((feat) => (
+        <article class="remoto-feature-card">
+          <h3>{feat.title}</h3>
+          <p>{feat.desc}</p>
+          <div class="remoto-tags">
+            {feat.tags.map((t) => (
+              <span class="remoto-tag">{t}</span>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- White-Label / MSP Banner -->
+    <div class="remoto-wl-banner">
+      <div>
+        <h3>¿Quieres lanzar tu propia plataforma de soporte remoto con tu marca?</h3>
+        <p>
+          Implementamos Torobyte Remoto en modalidad Marca Blanca llave en mano sobre Docker: tu dominio, tus instaladores Windows/macOS, tu mascota corporativa y Portal Cliente para generar ingresos recurrentes.
+        </p>
+      </div>
+      <div class="remoto-wl-actions">
+        <a
+          href="mailto:contacto@torobyte.com?subject=Implementaci%C3%B3n%20Marca%20Blanca%20Torobyte%20Remoto"
+          class="btn-solid btn-white"
+        >
+          Cotizar Marca Blanca
+        </a>
+        <a
+          href="https://remoto.torobyte.com/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-solid btn-ghost-white"
+        >
+          Ver remoto.torobyte.com →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

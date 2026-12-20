@@ -1,0 +1,104 @@
+---
+import { mainServices, portfolioSites } from '../data/site';
+---
+
+<!-- Service Detail Modals -->
+{mainServices.map((srv) => (
+  <div class="modal-overlay" id={`modal-${srv.id}`} role="dialog" aria-modal="true" aria-labelledby={`title-${srv.id}`}>
+    <div class="modal-dialog">
+      <button type="button" class="modal-close" data-close-modal aria-label="Cerrar ventana">×</button>
+      <div class="modal-body">
+        <img src={srv.image} alt={srv.title} class="modal-hero-img" loading="lazy" />
+        <h3 id={`title-${srv.id}`}>{srv.title}</h3>
+        <p>{srv.summary}</p>
+        {srv.sections.map((sec) => (
+          <>
+            <h4>{sec.heading}</h4>
+            <ul>
+              {sec.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </>
+        ))}
+        <h4>Consideraciones y Restricciones</h4>
+        <p>{srv.restrictions}</p>
+        <div style="margin-top: 24px;">
+          <a href="#hablemos" class="btn-pill btn-orange" data-close-modal>
+            Cotizar este servicio
+            <span class="btn-pill-arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+))}
+
+<!-- Portfolio Webs Modal (#webs) -->
+<div class="modal-overlay" id="modal-webs" role="dialog" aria-modal="true" aria-labelledby="title-webs">
+  <div class="modal-dialog" style="max-width: 920px;">
+    <button type="button" class="modal-close" data-close-modal aria-label="Cerrar ventana">×</button>
+    <div class="modal-body">
+      <h3 id="title-webs">Desarrollo Web — Obras Maestras</h3>
+      <p>Algunos de los sitios web corporativos y plataformas desarrolladas junto a nuestros clientes.</p>
+      <div class="portfolio-grid">
+        {portfolioSites.map((site) => (
+          <div class="portfolio-thumb">
+            <img src={site.img} alt={`Sitio web ${site.name}`} loading="lazy" />
+            <span>{site.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VPN Client Modal (#vpn-app) -->
+<div class="modal-overlay" id="modal-vpn-app" role="dialog" aria-modal="true" aria-labelledby="title-vpn-app">
+  <div class="modal-dialog">
+    <button type="button" class="modal-close" data-close-modal aria-label="Cerrar ventana">×</button>
+    <div class="modal-body">
+      <h3 id="title-vpn-app">VPN Cliente Torobyte (Netmaker)</h3>
+      <p>
+        Descarga el cliente oficial de acceso seguro para conectarte a la red corporativa de tu empresa desde teletrabajo. Si necesitas tus credenciales o archivo de red, contáctanos en <a href="mailto:soporte@torobyte.com" style="color: var(--primary); font-weight: 700;">soporte@torobyte.com</a>.
+      </p>
+      <h4>Plataformas Compatibles</h4>
+      <ul>
+        <li><strong>Windows (64-bit)</strong> — Cliente Netclient / WireGuard corporativo</li>
+        <li><strong>macOS Apple Silicon (M1–M4) &amp; Intel</strong> — Cliente nativo macOS</li>
+        <li><strong>Android &amp; iPhone (iOS)</strong> — Acceso móvil seguro vía WireGuard</li>
+      </ul>
+      <div style="margin-top: 22px; display: flex; flex-wrap: wrap; gap: 12px;">
+        <a href="https://remoto.torobyte.com/rapido" target="_blank" rel="noopener noreferrer" class="btn-solid btn-solid-primary">
+          Solicitar configuración por Soporte Rápido →
+        </a>
+        <a href="#hablemos" class="btn-solid btn-solid-outline" data-close-modal>
+          Contactar soporte
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Nuestra Huella Modal (#nuestra-huella) -->
+<div class="modal-overlay" id="modal-nuestra-huella" role="dialog" aria-modal="true" aria-labelledby="title-huella">
+  <div class="modal-dialog">
+    <button type="button" class="modal-close" data-close-modal aria-label="Cerrar ventana">×</button>
+    <div class="modal-body">
+      <img src="/images/partners/huella-1.png" alt="Nuestra huella en la sociedad Torobyte" class="modal-hero-img" loading="lazy" />
+      <h3 id="title-huella">Nuestra huella en la sociedad — Conectando Sueños, Transformando Futuro</h3>
+      <p>
+        Torobyte impulsa una iniciativa solidaria que reacondiciona computadores dados de baja por empresas colaboradoras para entregarlos en óptimas condiciones a escuelas rurales y comunidades educativas.
+      </p>
+      <p style="margin-top: 12px;">
+        Además de equipamiento computacional, apoyamos la conectividad mediante soluciones de internet satelital para acercar herramientas digitales reales a estudiantes en zonas apartadas. Uniendo tecnología y educación, buscamos reducir la brecha digital e inspirar nuevas oportunidades.
+      </p>
+      <div style="margin-top: 24px;">
+        <a href="#hablemos" class="btn-pill btn-blue" data-close-modal>
+          Quiero donar equipos o colaborar
+          <span class="btn-pill-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>

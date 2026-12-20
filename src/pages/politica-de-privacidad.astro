@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+---
+
+<Layout
+  title="Política de Privacidad – Torobyte Servicios Informáticos"
+  description="Política de privacidad y protección de datos personales de Servicios Informáticos Torobyte Ltda., conforme a la Ley 19.628 y Ley 21.719 de Chile."
+>
+  <Header isHome={false} />
+
+  <main style="padding: 72px 0 96px;">
+    <div class="container" style="max-width: 860px;">
+      <span class="section-eyebrow">Legal · Chile</span>
+      <h1 class="section-title" style="margin-bottom: 10px;">Política de Privacidad</h1>
+      <p style="color: var(--text-muted); margin-bottom: 36px;">
+        Última actualización: 14 de agosto de 2026 · Responsable: <strong>Servicios Informáticos Torobyte Ltda.</strong>
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 22px; color: var(--text-secondary);">
+        <section>
+          <h2 style="font-size: 1.25rem; margin-bottom: 8px;">1. Marco Legal Aplicable</h2>
+          <p>
+            La presente Política de Privacidad regula el tratamiento de datos personales realizado por Servicios Informáticos Torobyte Ltda. en conformidad con la Ley N.º 19.628 sobre Protección de la Vida Privada y la Ley N.º 21.719 de Protección de Datos Personales de la República de Chile.
+          </p>
+        </section>
+
+        <section>
+          <h2 style="font-size: 1.25rem; margin-bottom: 8px;">2. Datos Recopilados</h2>
+          <p>
+            A través de nuestros formularios de contacto y canales de soporte recopilamos únicamente los datos necesarios para atender su solicitud: nombre, correo electrónico, teléfono, nombre de la empresa y el mensaje enviado.
+          </p>
+        </section>
+
+        <section>
+          <h2 style="font-size: 1.25rem; margin-bottom: 8px;">3. Finalidad del Tratamiento</h2>
+          <p>
+            Los datos personales proporcionados serán utilizados exclusivamente para responder consultas comerciales, prestar servicios de soporte técnico TI, gestionar cuentas en Torobyte Remoto y cumplir obligaciones contractuales o legales. No vendemos ni cedemos datos a terceros con fines publicitarios.
+          </p>
+        </section>
+
+        <section>
+          <h2 style="font-size: 1.25rem; margin-bottom: 8px;">4. Seguridad y Resguardo</h2>
+          <p>
+            Implementamos medidas técnicas y organizativas acordes al estándar de la industria: cifrado TLS en tránsito, protección anti-bots mediante Cloudflare Turnstile, arquitectura web estática sin bases de datos expuestas y cifrado AES-256 en nuestras plataformas de respaldo y soporte remoto.
+          </p>
+        </section>
+
+        <section>
+          <h2 style="font-size: 1.25rem; margin-bottom: 8px;">5. Derechos del Titular (ARCO)</h2>
+          <p>
+            Usted puede ejercer en cualquier momento sus derechos de acceso, rectificación, cancelación, oposición y portabilidad escribiendo a{' '}
+            <a href="mailto:soporte@torobyte.com" style="color: var(--primary); font-weight: 700;">soporte@torobyte.com</a>.
+          </p>
+        </section>
+
+        <div style="margin-top: 16px;">
+          <a href="/" class="btn-solid btn-solid-outline">← Volver al inicio</a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <Footer />
+
+  <script is:inline>
+    const themeToggle = document.getElementById('themeToggle');
+    themeToggle?.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme');
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('torobyte-theme', next);
+    });
+    const mobileBtn = document.getElementById('mobileMenuBtn');
+    const mobileDrawer = document.getElementById('mobileDrawer');
+    mobileBtn?.addEventListener('click', () => {
+      const open = mobileDrawer?.classList.toggle('open');
+      mobileBtn.setAttribute('aria-expanded', String(Boolean(open)));
+    });
+  </script>
+</Layout>
