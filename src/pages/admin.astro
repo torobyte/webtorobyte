@@ -1,0 +1,610 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Panel Administrador – Torobyte Web" description="Administrador visual de contenidos de Torobyte.">
+  <style>
+    .admin-login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.16), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.14), transparent 45%),
+        var(--bg);
+    }
+
+    .admin-login-card {
+      width: 100%;
+      max-width: 420px;
+      padding: 36px 32px;
+      text-align: center;
+    }
+
+    .admin-shell {
+      display: none;
+      min-height: 100vh;
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    .admin-shell.active {
+      display: grid;
+    }
+
+    .admin-sidebar {
+      background: var(--bg-elev);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .admin-nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+
+    .admin-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .admin-nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(59, 130, 246, 0.3);
+      color: #60a5fa;
+    }
+
+    .admin-main {
+      padding: 24px 36px 64px;
+      max-width: 1040px;
+      width: 100%;
+    }
+
+    .admin-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      padding-bottom: 20px;
+      margin-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .admin-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .admin-panel.active {
+      display: flex;
+    }
+
+    .admin-card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .admin-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .admin-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .admin-field label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .admin-toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 300;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: #111827;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+      color: #f8fafc;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      display: none;
+    }
+
+    .admin-toast.show { display: block; }
+    .admin-toast.ok { border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+    .admin-toast.err { border-color: rgba(249, 115, 22, 0.6); color: #fdba74; }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-danger:hover {
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    @media (max-width: 860px) {
+      .admin-shell.active { grid-template-columns: minmax(0, 1fr); }
+      .admin-sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .admin-main { padding: 20px; }
+      .admin-row-2 { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+
+  <!-- LOGIN SCREEN -->
+  <div class="admin-login-wrap" id="loginView">
+    <div class="glow-card admin-login-card">
+      <img src="/images/brand/logo-blanco.png" alt="Torobyte" style="height: 38px; margin: 0 auto 14px;" />
+      <span class="eyebrow" style="margin-bottom: 12px;">
+        <span class="eyebrow-dot"></span>
+        Panel Administrador Web
+      </span>
+      <h1 style="font-size: 1.65rem; margin-bottom: 8px;">Iniciar sesión</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 24px;">
+        Edita textos, servicios, testimonios y métricas de torobyte.com visualmente y publica en 1 clic.
+      </p>
+
+      <form id="loginForm" style="display: flex; flex-direction: column; gap: 14px; text-align: left;">
+        <div class="admin-field">
+          <label for="adminPass">Contraseña de Administrador</label>
+          <input id="adminPass" type="password" class="form-input" required placeholder="Ingresa tu contraseña" autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-primary" id="loginBtn" style="width: 100%;">
+          Ingresar al Panel →
+        </button>
+        <div class="form-status" id="loginStatus"></div>
+      </form>
+
+      <div style="margin-top: 20px;">
+        <a href="/" style="font-size: 0.84rem; color: var(--text-muted);">← Volver a torobyte.com</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISUAL ADMIN DASHBOARD -->
+  <div class="admin-shell" id="dashboardView">
+    <aside class="admin-sidebar">
+      <div style="padding: 4px 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 8px;">
+        <img src="/images/brand/logo-blanco.png" alt="Torobyte" style="height: 30px; margin-bottom: 6px;" />
+        <div class="mono" style="font-size: 0.72rem; color: var(--accent-cyan);">CMS VISUAL · CLOUDFLARE</div>
+      </div>
+
+      <button type="button" class="admin-nav-btn active" data-tab="general">
+        General, Remoto y Métricas
+      </button>
+      <button type="button" class="admin-nav-btn" data-tab="servicios">
+        Servicios y Modales
+      </button>
+      <button type="button" class="admin-nav-btn" data-tab="testimonios">
+        Testimonios Reales
+      </button>
+      <button type="button" class="admin-nav-btn" data-tab="herramientas">
+        Cloud &amp; VPN
+      </button>
+
+      <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;">
+        <a href="/" target="_blank" class="btn btn-glass btn-sm" style="width: 100%;">Ver sitio en vivo ↗</a>
+        <button type="button" id="logoutBtn" class="btn btn-danger btn-sm" style="width: 100%;">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1 id="panelTitle" style="font-size: 1.6rem;">General, Remoto y Métricas</h1>
+          <p style="font-size: 0.86rem; color: var(--text-muted);">
+            Al presionar <strong>Guardar y Publicar</strong>, Cloudflare actualiza tu sitio automáticamente en ~30 segundos.
+          </p>
+        </div>
+        <button type="button" class="btn btn-primary" id="saveBtn">
+          Guardar y Publicar
+        </button>
+      </div>
+
+      <!-- TAB 1: GENERAL -->
+      <section class="admin-panel active" id="tab-general"></section>
+
+      <!-- TAB 2: SERVICIOS -->
+      <section class="admin-panel" id="tab-servicios"></section>
+
+      <!-- TAB 3: TESTIMONIOS -->
+      <section class="admin-panel" id="tab-testimonios"></section>
+
+      <!-- TAB 4: HERRAMIENTAS -->
+      <section class="admin-panel" id="tab-herramientas"></section>
+    </main>
+  </div>
+
+  <div class="admin-toast" id="adminToast"></div>
+
+  <script is:inline>
+    const state = {
+      activeTab: 'general',
+      files: {},
+      shas: {},
+    };
+
+    const TAB_META = {
+      general: { file: 'general.json', title: 'General, Remoto y Métricas' },
+      servicios: { file: 'servicios.json', title: 'Servicios Corporativos y Modales' },
+      testimonios: { file: 'testimonios.json', title: 'Testimonios Reales' },
+      herramientas: { file: 'herramientas.json', title: 'Herramientas Cloud & VPN' },
+    };
+
+    const MASCOT_OPTIONS = [
+      '/images/mascota/torobot-rmm.png',
+      '/images/mascota/torobot-diseno-web.png',
+      '/images/mascota/torobot-redes-fibra.png',
+      '/images/mascota/torobot-cloud-hosting.png',
+      '/images/mascota/torobot-backup.png',
+      '/images/mascota/torobot-software-api.png',
+      '/images/mascota/torobot-vpn.png',
+      '/images/mascota/torobot-auditoria.png',
+      '/images/mascota/mascota-exito.png',
+      '/images/mascota/mascota-nube.png',
+      '/images/mascota/mascota-pulgar.png',
+      '/images/mascota/mascota-saludo.png',
+      '/images/mascota/mascota-servidores.png',
+    ];
+
+    const loginView = document.getElementById('loginView');
+    const dashboardView = document.getElementById('dashboardView');
+    const loginStatus = document.getElementById('loginStatus');
+    const toastEl = document.getElementById('adminToast');
+
+    function showToast(msg, type = 'ok') {
+      toastEl.textContent = msg;
+      toastEl.className = `admin-toast show ${type}`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4500);
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function loadContent() {
+      const res = await fetch('/api/admin/content');
+      if (res.status === 401) {
+        loginView.style.display = 'flex';
+        dashboardView.classList.remove('active');
+        return false;
+      }
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        loginStatus.className = 'form-status error';
+        loginStatus.textContent = data.error || 'Error al cargar contenidos.';
+        return false;
+      }
+      for (const [name, entry] of Object.entries(data.files)) {
+        state.files[name] = entry.data;
+        state.shas[name] = entry.sha;
+      }
+      loginView.style.display = 'none';
+      dashboardView.classList.add('active');
+      renderAll();
+      return true;
+    }
+
+    function renderGeneral() {
+      const g = state.files['general.json'];
+      if (!g) return;
+      const root = document.getElementById('tab-general');
+      root.innerHTML = `
+        <div class="admin-card">
+          <h3>Torobyte Remoto</h3>
+          <div class="admin-row-2">
+            <div class="admin-field">
+              <label>Versión actual</label>
+              <input class="form-input" data-g="remotoVersion" value="${esc(g.remotoVersion)}" />
+            </div>
+            <div class="admin-field">
+              <label>Etiqueta destacada</label>
+              <input class="form-input" data-g="remotoBadge" value="${esc(g.remotoBadge)}" />
+            </div>
+          </div>
+          <div class="admin-field">
+            <label>Descripción principal</label>
+            <textarea class="form-textarea" data-g="remotoSubtitle">${esc(g.remotoSubtitle)}</textarea>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Datos de Contacto</h3>
+          <div class="admin-row-2">
+            <div class="admin-field"><label>Dirección</label><input class="form-input" data-c="direccion" value="${esc(g.contacto.direccion)}" /></div>
+            <div class="admin-field"><label>Correo contacto</label><input class="form-input" data-c="correo" value="${esc(g.contacto.correo)}" /></div>
+            <div class="admin-field"><label>Teléfono</label><input class="form-input" data-c="telefono" value="${esc(g.contacto.telefono)}" /></div>
+            <div class="admin-field"><label>WhatsApp 1</label><input class="form-input" data-c="whatsapp1" value="${esc(g.contacto.whatsapp1)}" /></div>
+            <div class="admin-field"><label>WhatsApp 2</label><input class="form-input" data-c="whatsapp2" value="${esc(g.contacto.whatsapp2)}" /></div>
+          </div>
+        </div>
+
+        <div class="admin-card">
+          <h3>Métricas de Impacto (%)</h3>
+          <div class="admin-row-2">
+            ${g.kpis.map((k, i) => `
+              <div class="admin-card" style="padding: 16px;">
+                <div class="admin-field"><label>Valor (%)</label><input type="number" class="form-input" data-kpi-val="${i}" value="${esc(k.value)}" /></div>
+                <div class="admin-field"><label>Etiqueta</label><input class="form-input" data-kpi-lbl="${i}" value="${esc(k.label)}" /></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      root.querySelectorAll('[data-g]').forEach((el) => {
+        el.addEventListener('input', () => { g[el.dataset.g] = el.value; });
+      });
+      root.querySelectorAll('[data-c]').forEach((el) => {
+        el.addEventListener('input', () => { g.contacto[el.dataset.c] = el.value; });
+      });
+      root.querySelectorAll('[data-kpi-val]').forEach((el) => {
+        el.addEventListener('input', () => { g.kpis[Number(el.dataset.kpiVal)].value = Number(el.value); });
+      });
+      root.querySelectorAll('[data-kpi-lbl]').forEach((el) => {
+        el.addEventListener('input', () => { g.kpis[Number(el.dataset.kpiLbl)].label = el.value; });
+      });
+    }
+
+    function renderServicios() {
+      const data = state.files['servicios.json'];
+      if (!data) return;
+      const root = document.getElementById('tab-servicios');
+      root.innerHTML = data.servicios.map((srv, idx) => `
+        <div class="admin-card">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="${esc(srv.image)}" alt="" style="width: 56px; height: 56px; object-fit: contain;" />
+            <div>
+              <h3 style="font-size: 1.15rem;">${esc(srv.title)}</h3>
+              <span class="mono" style="font-size: 0.72rem; color: var(--accent-cyan);">${esc(srv.id)}</span>
+            </div>
+          </div>
+
+          <div class="admin-row-2">
+            <div class="admin-field"><label>Título</label><input class="form-input" data-srv="${idx}" data-key="title" value="${esc(srv.title)}" /></div>
+            <div class="admin-field"><label>Etiqueta técnica (Bento)</label><input class="form-input" data-srv="${idx}" data-key="tag" value="${esc(srv.tag || '')}" /></div>
+          </div>
+
+          <div class="admin-field"><label>Resumen corto (Tarjeta Bento)</label><textarea class="form-textarea" style="min-height: 76px;" data-srv="${idx}" data-key="summary">${esc(srv.summary)}</textarea></div>
+          <div class="admin-field"><label>Introducción detallada (Modal)</label><textarea class="form-textarea" style="min-height: 76px;" data-srv="${idx}" data-key="intro">${esc(srv.intro || '')}</textarea></div>
+
+          <div class="admin-row-2">
+            <div class="admin-field">
+              <label>Ilustración Torobot</label>
+              <select class="form-input" data-srv="${idx}" data-key="image">
+                ${MASCOT_OPTIONS.map((opt) => `<option value="${opt}" ${opt === srv.image ? 'selected' : ''}>${opt.split('/').pop()}</option>`).join('')}
+              </select>
+            </div>
+            <div class="admin-field"><label>Consideraciones / Restricciones</label><input class="form-input" data-srv="${idx}" data-key="restrictions" value="${esc(srv.restrictions || '')}" /></div>
+          </div>
+
+          ${srv.sections.map((sec, sIdx) => `
+            <div style="border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+              <div class="admin-field">
+                <label>Subtítulo sección ${sIdx + 1}</label>
+                <input class="form-input" data-srv-sec="${idx}:${sIdx}" value="${esc(sec.heading)}" />
+              </div>
+              <div class="admin-field">
+                <label>Puntos (uno por línea)</label>
+                <textarea class="form-textarea" style="min-height: 92px;" data-srv-items="${idx}:${sIdx}">${esc(sec.items.join('\n'))}</textarea>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      root.querySelectorAll('[data-srv]').forEach((el) => {
+        el.addEventListener('input', () => {
+          data.servicios[Number(el.dataset.srv)][el.dataset.key] = el.value;
+          if (el.dataset.key === 'image') renderServicios();
+        });
+      });
+      root.querySelectorAll('[data-srv-sec]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const [i, s] = el.dataset.srvSec.split(':').map(Number);
+          data.servicios[i].sections[s].heading = el.value;
+        });
+      });
+      root.querySelectorAll('[data-srv-items]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const [i, s] = el.dataset.srvItems.split(':').map(Number);
+          data.servicios[i].sections[s].items = el.value.split('\n').map((x) => x.trim()).filter(Boolean);
+        });
+      });
+    }
+
+    function renderTestimonios() {
+      const data = state.files['testimonios.json'];
+      if (!data) return;
+      const root = document.getElementById('tab-testimonios');
+      root.innerHTML = `
+        ${data.testimonios.map((t, idx) => `
+          <div class="admin-card">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <strong>Testimonio #${idx + 1}</strong>
+              <button type="button" class="btn btn-danger btn-sm" data-del-test="${idx}">Eliminar</button>
+            </div>
+            <div class="admin-row-2">
+              <div class="admin-field"><label>Nombre</label><input class="form-input" data-t="${idx}" data-k="author" value="${esc(t.author)}" /></div>
+              <div class="admin-field"><label>Empresa</label><input class="form-input" data-t="${idx}" data-k="company" value="${esc(t.company)}" /></div>
+            </div>
+            <div class="admin-field"><label>Cita</label><textarea class="form-textarea" data-t="${idx}" data-k="quote">${esc(t.quote)}</textarea></div>
+          </div>
+        `).join('')}
+        <button type="button" class="btn btn-glass" id="addTestBtn" style="width: fit-content;">+ Agregar nuevo testimonio</button>
+      `;
+
+      root.querySelectorAll('[data-t]').forEach((el) => {
+        el.addEventListener('input', () => { data.testimonios[Number(el.dataset.t)][el.dataset.k] = el.value; });
+      });
+      root.querySelectorAll('[data-del-test]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          data.testimonios.splice(Number(btn.dataset.delTest), 1);
+          renderTestimonios();
+        });
+      });
+      document.getElementById('addTestBtn')?.addEventListener('click', () => {
+        data.testimonios.push({ author: 'Nuevo Cliente', company: 'Empresa', quote: 'Excelente servicio TI.' });
+        renderTestimonios();
+      });
+    }
+
+    function renderHerramientas() {
+      const data = state.files['herramientas.json'];
+      if (!data) return;
+      const root = document.getElementById('tab-herramientas');
+      root.innerHTML = data.herramientas.map((h, idx) => `
+        <div class="admin-card">
+          <div style="display: flex; align-items: center; gap: 14px;">
+            <img src="${esc(h.icon)}" alt="" style="width: 56px; height: 56px; object-fit: contain;" />
+            <h3>${esc(h.pill)}</h3>
+          </div>
+          <div class="admin-row-2">
+            <div class="admin-field"><label>Título</label><input class="form-input" data-h="${idx}" data-k="pill" value="${esc(h.pill)}" /></div>
+            <div class="admin-field"><label>Subtítulo</label><input class="form-input" data-h="${idx}" data-k="subtitle" value="${esc(h.subtitle)}" /></div>
+          </div>
+          <div class="admin-field"><label>Descripción</label><textarea class="form-textarea" data-h="${idx}" data-k="desc">${esc(h.desc)}</textarea></div>
+          <div class="admin-row-2">
+            <div class="admin-field"><label>Nota al pie</label><input class="form-input" data-h="${idx}" data-k="note" value="${esc(h.note)}" /></div>
+            <div class="admin-field">
+              <label>Imagen Torobot</label>
+              <select class="form-input" data-h="${idx}" data-k="icon">
+                ${MASCOT_OPTIONS.map((opt) => `<option value="${opt}" ${opt === h.icon ? 'selected' : ''}>${opt.split('/').pop()}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      root.querySelectorAll('[data-h]').forEach((el) => {
+        el.addEventListener('input', () => {
+          data.herramientas[Number(el.dataset.h)][el.dataset.k] = el.value;
+          if (el.dataset.k === 'icon') renderHerramientas();
+        });
+      });
+    }
+
+    function renderAll() {
+      renderGeneral();
+      renderServicios();
+      renderTestimonios();
+      renderHerramientas();
+    }
+
+    // Tab switching
+    document.querySelectorAll('[data-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        document.querySelectorAll('[data-tab]').forEach((b) => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.admin-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${state.activeTab}`));
+        document.getElementById('panelTitle').textContent = TAB_META[state.activeTab].title;
+      });
+    });
+
+    // Login
+    document.getElementById('loginForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const password = document.getElementById('adminPass').value;
+      btn.disabled = true;
+      btn.textContent = 'Verificando...';
+      loginStatus.className = 'form-status';
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo iniciar sesión.');
+        await loadContent();
+      } catch (err) {
+        loginStatus.className = 'form-status error';
+        loginStatus.textContent = err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ingresar al Panel →';
+      }
+    });
+
+    // Logout
+    document.getElementById('logoutBtn')?.addEventListener('click', async () => {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      location.reload();
+    });
+
+    // Save current tab
+    document.getElementById('saveBtn')?.addEventListener('click', async () => {
+      const btn = document.getElementById('saveBtn');
+      const meta = TAB_META[state.activeTab];
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+      try {
+        const res = await fetch('/api/admin/save', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            file: meta.file,
+            data: state.files[meta.file],
+            sha: state.shas[meta.file],
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo guardar.');
+        if (data.sha) state.shas[meta.file] = data.sha;
+        showToast('¡Cambios guardados! Cloudflare está publicando tu web (~30 segundos).', 'ok');
+      } catch (err) {
+        showToast(err.message, 'err');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Guardar y Publicar';
+      }
+    });
+
+    // Auto-check session on page load
+    loadContent();
+  </script>
+</Layout>

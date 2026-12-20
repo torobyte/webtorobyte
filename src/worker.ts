@@ -3,6 +3,11 @@ import { connect } from 'cloudflare:sockets';
 interface Env {
   ASSETS: { fetch: (req: Request) => Promise<Response> };
   TURNSTILE_SECRET_KEY?: string;
+  // Admin visual panel (/admin)
+  ADMIN_PASSWORD?: string;
+  GITHUB_TOKEN?: string;
+  GITHUB_REPO?: string; // default: torobyte/webtorobyte
+  GITHUB_BRANCH?: string; // default: main
   // Option 1: Direct SMTP (port 465 SSL/TLS or 587 STARTTLS)
   SMTP_HOST?: string;
   SMTP_PORT?: string;
@@ -26,6 +31,13 @@ interface ContactBody {
   'cf-turnstile-response'?: string;
 }
 
+const ALLOWED_CONTENT_FILES = new Set([
+  'general.json',
+  'servicios.json',
+  'testimonios.json',
+  'herramientas.json',
+]);
+
 function escapeHtml(input: string): string {
   return input
     .replace(/&/g, '&amp;')
@@ -44,11 +56,181 @@ function toBase64Utf8(str: string): string {
   return btoa(binary);
 }
 
-function json(data: Record<string, unknown>, status = 200): Response {
+function fromBase64Utf8(b64: string): string {
+  const clean = b64.replace(/\s+/g, '');
+  const binary = atob(clean);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+function json(data: Record<string, unknown>, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data), {
     status,
-    headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    headers: { 'Content-Type': 'application/json; charset=utf-8', ...extraHeaders },
   });
+}
+
+async function signToken(payload: string, secret: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payload));
+  const sigB64 = btoa(String.fromCharCode(...new Uint8Array(sig)));
+  return `${payload}.${sigB64}`;
+}
+
+async function verifySession(request: Request, env: Env): Promise<boolean> {
+  if (!env.ADMIN_PASSWORD) return false;
+  const cookieHeader = request.headers.get('Cookie') || '';
+  const match = cookieHeader.match(/(?:^|;\s*)tb_admin=([^;]+)/);
+  if (!match) return false;
+  const raw = decodeURIComponent(match[1]);
+  const lastDot = raw.lastIndexOf('.');
+  if (lastDot === -1) return false;
+  const payload = raw.slice(0, lastDot);
+  const expected = await signToken(payload, env.ADMIN_PASSWORD);
+  if (raw !== expected) return false;
+  const exp = Number(payload);
+  return Number.isFinite(exp) && Date.now() < exp;
+}
+
+async function handleAdminLogin(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return json({ ok: false, error: 'Método no permitido.' }, 405);
+  if (!env.ADMIN_PASSWORD) {
+    return json(
+      { ok: false, error: 'Falta configurar el secreto ADMIN_PASSWORD en Cloudflare Workers → Settings → Variables and Secrets.' },
+      503,
+    );
+  }
+  let body: { password?: string };
+  try {
+    body = (await request.json()) as { password?: string };
+  } catch {
+    return json({ ok: false, error: 'Solicitud inválida.' }, 400);
+  }
+  if (!body.password || body.password !== env.ADMIN_PASSWORD) {
+    return json({ ok: false, error: 'Contraseña incorrecta.' }, 401);
+  }
+  const exp = String(Date.now() + 1000 * 60 * 60 * 12); // 12 hours
+  const token = await signToken(exp, env.ADMIN_PASSWORD);
+  return json(
+    { ok: true },
+    200,
+    {
+      'Set-Cookie': `tb_admin=${encodeURIComponent(token)}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200`,
+    },
+  );
+}
+
+async function handleAdminLogout(): Promise<Response> {
+  return json(
+    { ok: true },
+    200,
+    {
+      'Set-Cookie': 'tb_admin=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0',
+    },
+  );
+}
+
+async function githubFetch(env: Env, path: string, init: RequestInit = {}) {
+  const repo = env.GITHUB_REPO || 'torobyte/webtorobyte';
+  const url = `https://api.github.com/repos/${repo}/${path}`;
+  return fetch(url, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+      Accept: 'application/vnd.github+json',
+      'User-Agent': 'Torobyte-Admin-Worker',
+      'Content-Type': 'application/json',
+      ...(init.headers || {}),
+    },
+  });
+}
+
+async function handleAdminLoad(request: Request, env: Env): Promise<Response> {
+  if (!(await verifySession(request, env))) {
+    return json({ ok: false, error: 'Sesión no autorizada.' }, 401);
+  }
+  if (!env.GITHUB_TOKEN) {
+    return json(
+      { ok: false, error: 'Falta configurar el secreto GITHUB_TOKEN en Cloudflare Workers para leer y guardar cambios.' },
+      503,
+    );
+  }
+  const branch = env.GITHUB_BRANCH || 'main';
+  const files = Array.from(ALLOWED_CONTENT_FILES);
+  const result: Record<string, { sha: string; data: unknown }> = {};
+
+  for (const file of files) {
+    const res = await githubFetch(env, `contents/src/content/${file}?ref=${encodeURIComponent(branch)}`);
+    if (!res.ok) {
+      return json({ ok: false, error: `No se pudo leer ${file} desde GitHub (HTTP ${res.status}).` }, 502);
+    }
+    const gh = (await res.json()) as { sha: string; content: string };
+    result[file] = {
+      sha: gh.sha,
+      data: JSON.parse(fromBase64Utf8(gh.content)),
+    };
+  }
+  return json({ ok: true, files: result });
+}
+
+async function handleAdminSave(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return json({ ok: false, error: 'Método no permitido.' }, 405);
+  if (!(await verifySession(request, env))) {
+    return json({ ok: false, error: 'Sesión expirada. Vuelve a iniciar sesión.' }, 401);
+  }
+  if (!env.GITHUB_TOKEN) {
+    return json({ ok: false, error: 'Falta configurar GITHUB_TOKEN en Cloudflare Workers.' }, 503);
+  }
+
+  let body: { file?: string; data?: unknown; sha?: string };
+  try {
+    body = (await request.json()) as { file?: string; data?: unknown; sha?: string };
+  } catch {
+    return json({ ok: false, error: 'Datos inválidos.' }, 400);
+  }
+
+  if (!body.file || !ALLOWED_CONTENT_FILES.has(body.file) || !body.data) {
+    return json({ ok: false, error: 'Archivo no permitido.' }, 400);
+  }
+
+  const branch = env.GITHUB_BRANCH || 'main';
+  let sha = body.sha;
+  if (!sha) {
+    const getRes = await githubFetch(env, `contents/src/content/${body.file}?ref=${encodeURIComponent(branch)}`);
+    if (getRes.ok) {
+      const gh = (await getRes.json()) as { sha: string };
+      sha = gh.sha;
+    }
+  }
+
+  const prettyJson = JSON.stringify(body.data, null, 2) + '\n';
+  const putRes = await githubFetch(env, `contents/src/content/${body.file}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      message: `admin: actualizar ${body.file} desde panel web Torobyte`,
+      content: toBase64Utf8(prettyJson),
+      sha,
+      branch,
+    }),
+  });
+
+  if (!putRes.ok) {
+    const errText = await putRes.text();
+    console.error(JSON.stringify({ event: 'admin_save_error', status: putRes.status, errText }));
+    return json({ ok: false, error: `Error al guardar en GitHub (HTTP ${putRes.status}).` }, 502);
+  }
+
+  const saved = (await putRes.json()) as { content?: { sha?: string } };
+  return json({ ok: true, sha: saved.content?.sha });
 }
 
 async function sendViaSmtp(opts: {
@@ -212,7 +394,6 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     <p>${escapeHtml(mensaje).replace(/\n/g, '<br/>')}</p>
   `;
 
-  // Option 1: Direct SMTP (port 465 SSL/TLS or 587 STARTTLS)
   if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
     try {
       const port = Number(env.SMTP_PORT || '465');
@@ -234,7 +415,6 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     }
   }
 
-  // Option 2: Resend
   if (env.RESEND_API_KEY) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -257,7 +437,6 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
     return json({ ok: true });
   }
 
-  // Option 3: Brevo
   if (env.BREVO_API_KEY) {
     const res = await fetch('https://api.brevo.com/v3/smtp/email', {
       method: 'POST',
@@ -292,9 +471,11 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (url.pathname === '/api/contact') {
-      return handleContact(request, env);
-    }
+    if (url.pathname === '/api/contact') return handleContact(request, env);
+    if (url.pathname === '/api/admin/login') return handleAdminLogin(request, env);
+    if (url.pathname === '/api/admin/logout') return handleAdminLogout();
+    if (url.pathname === '/api/admin/content') return handleAdminLoad(request, env);
+    if (url.pathname === '/api/admin/save') return handleAdminSave(request, env);
     return env.ASSETS.fetch(request);
   },
 };
