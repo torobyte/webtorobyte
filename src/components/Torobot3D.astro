@@ -1,0 +1,196 @@
+---
+---
+
+<div class="torobot-3d-stage" id="torobot3dStage">
+  <div class="hero-visual-glow" aria-hidden="true"></div>
+  <img
+    src="/images/mascota/mascota-exito.png"
+    alt="Torobot 3D Torobyte"
+    class="torobot-3d-fallback"
+    id="torobot3dFallback"
+    width="430"
+    height="430"
+  />
+  <canvas id="torobot3dCanvas" class="torobot-3d-canvas" aria-label="Mascota Torobot en 3D interactivo"></canvas>
+  <span class="torobot-3d-hint" id="torobot3dHint">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+    3D Interactivo · Arrastra para girar
+  </span>
+</div>
+
+<script>
+  import * as THREE from 'three';
+  import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+
+  const stage = document.getElementById('torobot3dStage');
+  const canvas = document.getElementById('torobot3dCanvas') as HTMLCanvasElement | null;
+  const fallback = document.getElementById('torobot3dFallback');
+  const hint = document.getElementById('torobot3dHint');
+
+  if (stage && canvas) {
+    try {
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        alpha: true,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+
+      const scene = new THREE.Scene();
+
+      // Studio-grade environment reflections (Apple Pro glossy plastic/metal look)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+
+      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+      camera.position.set(0, 0.12, 4.2);
+
+      // Cinematic Lighting: soft key + electric blue fill + cyan rim
+      const ambient = new THREE.AmbientLight(0xffffff, 0.65);
+      scene.add(ambient);
+
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+      keyLight.position.set(3.5, 5, 4.5);
+      scene.add(keyLight);
+
+      const rimCyan = new THREE.DirectionalLight(0x06b6d4, 2.2);
+      rimCyan.position.set(-4, 2.5, -2.5);
+      scene.add(rimCyan);
+
+      const fillBlue = new THREE.PointLight(0x3b82f6, 3.2, 12);
+      fillBlue.position.set(2.8, -1.5, 2.2);
+      scene.add(fillBlue);
+
+      const pivot = new THREE.Group();
+      scene.add(pivot);
+
+      let loaded = false;
+      let isVisible = true;
+      let dragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let targetRotY = 0;
+      let targetRotX = 0;
+      let userOffsetY = 0;
+      let userOffsetX = 0;
+      let pointerNormX = 0;
+      let pointerNormY = 0;
+
+      function resize() {
+        const w = stage!.clientWidth || 440;
+        const h = stage!.clientHeight || 440;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+
+      const loader = new GLTFLoader();
+      loader.load(
+        '/models/torobot.glb',
+        (gltf) => {
+          const model = gltf.scene;
+
+          // Normalize scale & center cleanly
+          const box = new THREE.Box3().setFromObject(model);
+          const size = new THREE.Vector3();
+          const center = new THREE.Vector3();
+          box.getSize(size);
+          box.getCenter(center);
+
+          const maxDim = Math.max(size.x, size.y, size.z) || 1;
+          const scale = 2.18 / maxDim;
+          model.scale.setScalar(scale);
+          model.position.sub(center.multiplyScalar(scale));
+
+          // Enhance subtle sheen on PBR materials
+          model.traverse((obj) => {
+            if ((obj as THREE.Mesh).isMesh) {
+              const mesh = obj as THREE.Mesh;
+              const mat = mesh.material as THREE.MeshStandardMaterial;
+              if (mat && 'envMapIntensity' in mat) {
+                mat.envMapIntensity = 1.25;
+              }
+            }
+          });
+
+          pivot.add(model);
+          loaded = true;
+          canvas.classList.add('ready');
+          if (fallback) fallback.classList.add('hidden');
+          if (hint) hint.classList.add('visible');
+        },
+        undefined,
+        () => {
+          // Keep crisp PNG fallback if GLB fails
+        },
+      );
+
+      // Drag to spin 360°
+      canvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - prevX;
+        const dy = e.clientY - prevY;
+        prevX = e.clientX;
+        prevY = e.clientY;
+        userOffsetY += dx * 0.011;
+        userOffsetX = Math.max(-0.45, Math.min(0.45, userOffsetX + dy * 0.008));
+      });
+      canvas.addEventListener('pointerup', () => { dragging = false; });
+      canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+      // Gentle cursor gaze tracking across viewport
+      window.addEventListener(
+        'pointermove',
+        (e) => {
+          pointerNormX = (e.clientX / window.innerWidth - 0.5) * 2;
+          pointerNormY = (e.clientY / window.innerHeight - 0.5) * 2;
+        },
+        { passive: true },
+      );
+
+      const obs = new IntersectionObserver((entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      });
+      obs.observe(stage);
+
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clock = new THREE.Clock();
+
+      function animate() {
+        requestAnimationFrame(animate);
+        if (!loaded || !isVisible) return;
+
+        const t = clock.getElapsedTime();
+        if (!reduceMotion) {
+          pivot.position.y = Math.sin(t * 1.8) * 0.085;
+        }
+
+        const idleSway = reduceMotion ? 0 : Math.sin(t * 0.65) * 0.14;
+        targetRotY = userOffsetY + pointerNormX * 0.34 + idleSway;
+        targetRotX = userOffsetX + pointerNormY * 0.16;
+
+        pivot.rotation.y += (targetRotY - pivot.rotation.y) * 0.08;
+        pivot.rotation.x += (targetRotX - pivot.rotation.x) * 0.08;
+
+        renderer.render(scene, camera);
+      }
+      animate();
+    } catch {
+      // WebGL unavailable -> PNG fallback stays visible
+    }
+  }
+</script>
