@@ -7,13 +7,13 @@ interface Props {
 }
 
 const {
-  title = 'Servicios Informáticos – Torobyte | Soporte TI, Cloud y Torobyte Remoto',
-  description = 'Torobyte: empresa de servicios informáticos para pymes y empresas en Chile. Soporte TI prioritario, Torobyte Remoto, diseño web, redes y fibra óptica, hosting, VPS, respaldos 24/7 y desarrollo a medida.',
+  title = 'Torobyte | Soporte TI, Ciberseguridad, Cloud y Torobyte Remoto',
+  description = 'Torobyte: servicios informáticos corporativos en Chile. Continuidad operativa, soporte prioritario, Torobyte Remoto, redes y fibra óptica, cloud VPS, respaldos 24/7 y software a medida.',
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -23,14 +23,16 @@ const {
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800;900&family=Red+Hat+Text:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <script is:inline>
       (function () {
         const stored = localStorage.getItem('torobyte-theme');
-        if (stored === 'dark' || stored === 'light') {
+        if (stored === 'light' || stored === 'dark') {
           document.documentElement.setAttribute('data-theme', stored);
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>

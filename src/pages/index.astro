@@ -16,6 +16,15 @@ import {
 } from '../data/site';
 
 const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+
+const bentoMeta = [
+  { span: 'span-7', tag: 'SLA · 24/7 · REMOTO & TERRENO' },
+  { span: 'span-5', tag: 'ASTRO · SEO · ALTA VELOCIDAD' },
+  { span: 'span-5', tag: 'CAT6A · FIBRA · VLAN' },
+  { span: 'span-7', tag: 'NVME · SSL · CORREO EMPRESA' },
+  { span: 'span-6', tag: 'AES-256 · HISTORIAL 24/7' },
+  { span: 'span-6', tag: 'APIS · ERP · REACT · SQL' },
+];
 ---
 
 <Layout>
@@ -24,7 +33,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
   <main>
     <Hero />
 
-    <!-- Client Logos Carousel -->
+    <!-- Client Logos Marquee -->
     <section class="clients-section" aria-label="Empresas que confían en Torobyte">
       <div class="clients-marquee">
         {[...clientLogos, ...clientLogos].map((client) => (
@@ -35,70 +44,82 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
       </div>
     </section>
 
-    <!-- Services Grid (#servicios) -->
-    <section id="servicios" class="services-section">
+    <!-- Bento Grid Services (#servicios) -->
+    <section id="servicios" class="section-pad">
       <div class="container">
-        <div class="text-center">
-          <span class="section-eyebrow centered">Nuestros servicios</span>
-          <h2 class="section-title">Servicios para empresas</h2>
+        <div class="text-center reveal">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Nuestros Servicios
+          </span>
+          <h2 class="section-title">Ingeniería y soporte TI <span class="text-gradient">para empresas</span></h2>
+          <p class="section-sub">
+            Infraestructura resiliente, ciberseguridad, respaldo continuo y desarrollo a medida diseñados para garantizar la continuidad operativa de tu negocio.
+          </p>
         </div>
 
-        <div class="services-grid">
-          {mainServices.map((srv) => (
+        <div class="bento-grid">
+          {mainServices.map((srv, idx) => (
             <button
               type="button"
-              class="service-card"
+              class={`glow-card bento-card reveal ${bentoMeta[idx]?.span || ''}`}
               data-open-modal={srv.id}
               aria-label={`Ver detalles de ${srv.title}`}
             >
-              <span class="service-icon-circle" aria-hidden="true">
-                {srv.icon === 'headset' && (
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
-                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
-                  </svg>
-                )}
-                {srv.icon === 'layout' && (
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                    <line x1="3" y1="9" x2="21" y2="9" />
-                    <line x1="9" y1="21" x2="9" y2="9" />
-                  </svg>
-                )}
-                {srv.icon === 'network' && (
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="9" y="2" width="6" height="6" rx="1" />
-                    <rect x="16" y="16" width="6" height="6" rx="1" />
-                    <rect x="2" y="16" width="6" height="6" rx="1" />
-                    <path d="M5 16v-4h14v4M12 12V8" />
-                  </svg>
-                )}
-                {srv.icon === 'server' && (
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="3" width="20" height="7" rx="2" />
-                    <rect x="2" y="14" width="20" height="7" rx="2" />
-                    <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
-                    <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
-                  </svg>
-                )}
-                {srv.icon === 'shield' && (
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="12" r="10" />
-                    <line x1="2" y1="12" x2="22" y2="12" />
-                    <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-                  </svg>
-                )}
-                {srv.icon === 'code' && (
-                  <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <line x1="18" y1="20" x2="18" y2="10" />
-                    <line x1="12" y1="20" x2="12" y2="4" />
-                    <line x1="6" y1="20" x2="6" y2="14" />
-                  </svg>
-                )}
-              </span>
-              <h3>{srv.title}</h3>
-              <p>{srv.summary}</p>
-              <span class="service-more-pill">Ver detalle →</span>
+              <div>
+                <div class="bento-top">
+                  <span class="bento-icon" aria-hidden="true">
+                    {srv.icon === 'headset' && (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 18v-6a9 9 0 0 1 18 0v6" />
+                        <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" />
+                      </svg>
+                    )}
+                    {srv.icon === 'layout' && (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" />
+                        <line x1="3" y1="9" x2="21" y2="9" />
+                        <line x1="9" y1="21" x2="9" y2="9" />
+                      </svg>
+                    )}
+                    {srv.icon === 'network' && (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="9" y="2" width="6" height="6" rx="1" />
+                        <rect x="16" y="16" width="6" height="6" rx="1" />
+                        <rect x="2" y="16" width="6" height="6" rx="1" />
+                        <path d="M5 16v-4h14v4M12 12V8" />
+                      </svg>
+                    )}
+                    {srv.icon === 'server' && (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="3" width="20" height="7" rx="2" />
+                        <rect x="2" y="14" width="20" height="7" rx="2" />
+                        <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+                        <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+                      </svg>
+                    )}
+                    {srv.icon === 'shield' && (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <polyline points="9 12 11 14 15 10" />
+                      </svg>
+                    )}
+                    {srv.icon === 'code' && (
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="16 18 22 12 16 6" />
+                        <polyline points="8 6 2 12 8 18" />
+                      </svg>
+                    )}
+                  </span>
+                  <span class="bento-tag">{bentoMeta[idx]?.tag}</span>
+                </div>
+                <h3>{srv.title}</h3>
+                <p>{srv.summary}</p>
+              </div>
+              <div class="bento-footer">
+                <span>Ver especificaciones</span>
+                <span aria-hidden="true">→</span>
+              </div>
             </button>
           ))}
         </div>
@@ -108,56 +129,122 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
     <!-- Torobyte Remoto Full Showcase (#remoto) -->
     <RemotoShowcase />
 
-    <!-- About Section (#nosotros) -->
-    <section id="nosotros" class="about-section">
+    <!-- Impact Metrics (Animated Counters) -->
+    <section class="section-pad" aria-label="Métricas de impacto">
       <div class="container">
-        <div class="about-grid">
-          <div style="display: flex; justify-content: center;">
-            <img
-              src="/images/mascota/mascota-servidores.png"
-              alt="Mascota Torobyte junto a servidores corporativos"
-              loading="lazy"
-              style="max-height: 430px; width: auto; object-fit: contain; filter: drop-shadow(0 18px 34px rgba(1, 96, 231, 0.16));"
-            />
-          </div>
-          <div>
-            <span class="section-eyebrow">Torobyte</span>
-            <h2 class="section-title">La experiencia es una de nuestras virtudes</h2>
-            <p class="about-lead">Llevamos la era de la tecnología a puntos inimaginables</p>
-            <p class="about-body">
-              TOROBYTE es una empresa de servicios informáticos para pymes, empresas y particulares. Su objetivo es garantizar la seguridad y el buen funcionamiento de los sistemas informáticos, permitiendo a los clientes enfocarse en sus negocios. Ofrece servicios personalizados como soporte, seguridad, consultoría, auditoría, monitoreo, tercerización, virtualización y desarrollo de software.
-            </p>
-            <p class="about-body">
-              Se destaca por su enfoque integral y calidad, posicionándose como un referente en seguridad informática. Además, colabora con empresas del rubro en áreas como hosting y suministros tecnológicos.
-            </p>
-          </div>
+        <div class="text-center reveal">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Métricas de Impacto
+          </span>
+          <h2 class="section-title">Rendimiento medible, <span class="text-gradient">confianza comprobada</span></h2>
+        </div>
+
+        <div class="metrics-grid">
+          {kpis.map((kpi) => (
+            <div class="glow-card metric-card reveal">
+              <div class="metric-num" data-count={kpi.value} data-suffix="%">0%</div>
+              <div class="metric-label">{kpi.label}</div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
 
-    <!-- Testimonials Carousel -->
-    <section class="testimonials-section" aria-label="Testimonios de clientes">
+    <!-- Process / Trust Section with Parallax (#proceso) -->
+    <section id="proceso" class="section-pad" style="background: var(--bg-subtle); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
       <div class="container">
-        <div class="testimonials-layout">
-          <div>
-            <span class="section-eyebrow">Testimonios Reales</span>
-            <h2 class="section-title">La confianza de nuestros clientes, nuestro mayor logro</h2>
-            <div class="testimonial-arrows">
-              <button type="button" class="arrow-circle-btn" id="prevTestimonial" aria-label="Testimonio anterior">
-                ←
-              </button>
-              <button type="button" class="arrow-circle-btn" id="nextTestimonial" aria-label="Siguiente testimonio">
-                →
-              </button>
-            </div>
+        <div class="text-center reveal">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Qué nos diferencia
+          </span>
+          <h2 class="section-title">No es solo una atención, <span class="text-gradient">es nuestra dedicación</span></h2>
+          <p class="section-sub">
+            Un método probado de diagnóstico, resolución y optimización continua para mantener tus operaciones siempre en línea.
+          </p>
+        </div>
+
+        <div class="process-grid">
+          <article class="glow-card process-step reveal" data-parallax="-0.03">
+            <span class="process-num">01 // DIAGNÓSTICO &amp; OPTIMIZACIÓN</span>
+            <h3>Optimización</h3>
+            <p>
+              Valoramos la continuidad por lo que nos enfocamos en que puedas trabajar con el equipamiento correcto y una arquitectura sin cuellos de botella.
+            </p>
+          </article>
+
+          <article class="glow-card process-step reveal" data-parallax="-0.06">
+            <span class="process-num">02 // SOLUCIÓN &amp; SLA</span>
+            <h3>Continuidad de trabajo</h3>
+            <p>
+              Confiabilidad y respuesta inmediata: el 99% de nuestros clientes lo confirma al permanecer con nosotros año tras año.
+            </p>
+          </article>
+
+          <article class="glow-card process-step reveal" data-parallax="-0.09">
+            <span class="process-num">03 // ALIANZA ESTRATÉGICA</span>
+            <h3>Conexión</h3>
+            <p>
+              El trabajo es en equipo y formamos esa unión para entregar respuestas oportunas, preventivas y de máxima calidad.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section (#nosotros) -->
+    <section id="nosotros" class="section-pad">
+      <div class="container">
+        <div class="about-grid">
+          <div class="about-mascot-wrap reveal" data-parallax="-0.06">
+            <div class="hero-visual-glow" aria-hidden="true"></div>
+            <img
+              src="/images/mascota/mascota-servidores.png"
+              alt="Mascota Torobyte junto a servidores corporativos"
+              loading="lazy"
+            />
           </div>
 
-          <div class="testimonial-stage" id="testimonialStage">
-            {testimonials.map((t, idx) => (
-              <article class={`testimonial-card ${idx === 0 ? 'active' : ''}`} data-testimonial={idx}>
+          <div class="reveal">
+            <span class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Torobyte · Trayectoria
+            </span>
+            <h2 class="section-title">La experiencia es una de <span class="text-gradient">nuestras virtudes</span></h2>
+            <p style="font-size: 1.12rem; font-weight: 600; color: var(--text); margin-bottom: 16px;">
+              Llevamos la era de la tecnología a puntos inimaginables.
+            </p>
+            <p style="color: var(--text-muted); margin-bottom: 14px;">
+              TOROBYTE es una empresa de servicios informáticos para pymes, empresas y particulares. Su objetivo es garantizar la seguridad y el buen funcionamiento de los sistemas informáticos, permitiendo a los clientes enfocarse en sus negocios. Ofrece servicios personalizados como soporte, seguridad, consultoría, auditoría, monitoreo, tercerización, virtualización y desarrollo de software.
+            </p>
+            <p style="color: var(--text-muted); margin-bottom: 26px;">
+              Se destaca por su enfoque integral y calidad, posicionándose como un referente en seguridad informática. Además, colabora con empresas del rubro en áreas como hosting y suministros tecnológicos.
+            </p>
+            <button type="button" class="btn btn-glass" data-open-modal="webs">
+              Ver Portafolio de Desarrollo Web →
+            </button>
+          </div>
+        </div>
+
+        <!-- Testimonials Grid -->
+        <div style="margin-top: 84px;">
+          <div class="text-center reveal">
+            <span class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              Testimonios Reales
+            </span>
+            <h2 class="section-title">La confianza de nuestros clientes, <span class="text-gradient">nuestro mayor logro</span></h2>
+          </div>
+
+          <div class="testimonials-grid">
+            {testimonials.map((t) => (
+              <article class="glow-card testimonial-card reveal">
                 <p class="testimonial-quote">“{t.quote}”</p>
-                <div class="testimonial-author">{t.author}</div>
-                <div class="testimonial-company">{t.company}</div>
+                <div>
+                  <div class="testimonial-author">{t.author}</div>
+                  <div class="testimonial-company">{t.company}</div>
+                </div>
               </article>
             ))}
           </div>
@@ -165,127 +252,28 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
       </div>
     </section>
 
-    <!-- KPI Circular Progress Row -->
-    <section class="kpi-section" aria-label="Indicadores de desempeño">
+    <!-- Tools / Cloud & VPN (#herramientas) -->
+    <section id="herramientas" class="section-pad" style="background: var(--bg-subtle); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
       <div class="container">
-        <svg width="0" height="0" style="position: absolute;" aria-hidden="true">
-          <defs>
-            <linearGradient id="kpiGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ff403e" />
-              <stop offset="60%" stop-color="#fe4c1c" />
-              <stop offset="100%" stop-color="#0160e7" />
-            </linearGradient>
-          </defs>
-        </svg>
-
-        <div class="kpi-grid">
-          {kpis.map((kpi) => {
-            const radius = 56;
-            const circumference = 2 * Math.PI * radius;
-            const offset = circumference - (kpi.value / 100) * circumference;
-            return (
-              <div class="kpi-item">
-                <div class="kpi-ring">
-                  <svg viewBox="0 0 140 140" aria-hidden="true">
-                    <circle class="kpi-track" cx="70" cy="70" r={radius} />
-                    <circle
-                      class="kpi-progress"
-                      cx="70"
-                      cy="70"
-                      r={radius}
-                      stroke-dasharray={circumference}
-                      stroke-dashoffset={offset}
-                    />
-                  </svg>
-                  <div class="kpi-value">{kpi.value}%</div>
-                </div>
-                <div class="kpi-label">{kpi.label}</div>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-
-    <!-- Differentiators / Process Ring -->
-    <section class="process-section">
-      <div class="process-watermark" aria-hidden="true">Process</div>
-      <div class="container">
-        <div class="text-center" style="position: relative; z-index: 1;">
-          <span class="section-eyebrow centered">Que nos diferencia</span>
-          <h2 class="section-title">No es solo una atención,<br />Es el tiempo y nuestra dedicación</h2>
-        </div>
-
-        <div class="process-stage">
-          <div class="process-card-side left">
-            <span class="process-dot" style="background: #38bdf8;"></span>
-            <h3>Optimización</h3>
-            <p>
-              Valoramos la continuidad por lo que nos enfocamos en que puedas trabajar con el equipamiento correcto.
-            </p>
-          </div>
-
-          <div class="process-ring-visual" aria-hidden="true">
-            <span class="process-node n1">01</span>
-            <span class="process-node n2">02</span>
-            <span class="process-node n3">03</span>
-          </div>
-
-          <div class="process-card-side">
-            <span class="process-dot" style="background: #fe4c1c;"></span>
-            <h3>Conexión</h3>
-            <p>
-              El trabajo es en equipo y formamos esa unión para entregar respuestas oportunas y de calidad.
-            </p>
-          </div>
-        </div>
-
-        <div class="process-card-bottom">
-          <span class="process-dot" style="background: #3b5bfd;"></span>
-          <h3>Continuidad de trabajo</h3>
-          <p>
-            Confiabilidad y respuesta: el 99% de nuestros clientes lo confirma al permanecer con nosotros.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Web Portfolio CTA Banner -->
-    <section class="portfolio-banner">
-      <div class="container">
-        <div class="portfolio-banner-box">
-          <div>
-            <h2>¡Lleva tu sitio web al siguiente nivel!</h2>
-            <p>Revisemos algunas de nuestras obras maestras en Desarrollo web.</p>
-          </div>
-          <button type="button" class="btn-pill btn-orange" data-open-modal="webs">
-            Pincha aquí
-            <span class="btn-pill-arrow" aria-hidden="true">→</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Herramientas (#herramientas) -->
-    <section id="herramientas" class="tools-section">
-      <div class="container">
-        <div class="text-center">
-          <span class="section-eyebrow centered">Herramientas</span>
-          <h2 class="section-title">Tenemos excelentes herramientas para ayudar a tu empresa</h2>
-          <p class="section-subtitle">Estas son algunas de las cuales puedes sacar partido</p>
+        <div class="text-center reveal">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Herramientas Cloud &amp; VPN
+          </span>
+          <h2 class="section-title">Infraestructura lista para <span class="text-gradient">impulsar tu empresa</span></h2>
+          <p class="section-sub">Estas son algunas de las herramientas de las cuales puedes sacar partido.</p>
         </div>
 
         <div class="tools-grid">
           {toolsCards.map((card) => (
-            <article class="tool-card">
-              <span class="tool-pill">{card.pill}</span>
+            <article class="glow-card tool-card reveal">
+              <span class="tech-tag">{card.pill}</span>
               <img src={card.icon} alt={card.pill} class="tool-icon" loading="lazy" />
               <div class="tool-subtitle">{card.subtitle}</div>
               <p class="tool-desc">{card.desc}</p>
               <div class="tool-note">{card.note}</div>
-              <a href="#hablemos" class={`btn-pill ${card.btnClass}`}>
-                Hablemos
-                <span class="btn-pill-arrow" aria-hidden="true">→</span>
+              <a href="#hablemos" class="btn btn-primary btn-sm">
+                Hablemos →
               </a>
             </article>
           ))}
@@ -294,17 +282,20 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
     </section>
 
     <!-- Additional Numbered Services (01-06) -->
-    <section class="extra-services-section">
+    <section class="section-pad">
       <div class="container">
-        <div class="text-center">
-          <span class="section-eyebrow centered">Más soluciones</span>
-          <h2 class="section-title">Servicios complementarios para tu empresa</h2>
+        <div class="text-center reveal">
+          <span class="eyebrow">
+            <span class="eyebrow-dot" aria-hidden="true"></span>
+            Más Soluciones
+          </span>
+          <h2 class="section-title">Servicios complementarios <span class="text-gradient">para escalar</span></h2>
         </div>
 
         <div class="extra-grid">
           <div class="extra-col">
             {extraServicesLeft.map((item) => (
-              <div class="extra-item">
+              <div class="glow-card extra-item reveal">
                 <span class="extra-num">{item.num}</span>
                 <div>
                   <h3>{item.title}</h3>
@@ -314,18 +305,19 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
             ))}
           </div>
 
-          <div class="extra-center-img">
+          <div class="about-mascot-wrap reveal" data-parallax="-0.05">
+            <div class="hero-visual-glow" aria-hidden="true"></div>
             <img
               src="/images/mascota/mascota-saludo.png"
-              alt="Mascota Torobyte saludando con más soluciones tecnológicas"
+              alt="Mascota Torobyte saludando con soluciones complementarias"
               loading="lazy"
-              style="filter: drop-shadow(0 16px 30px rgba(1, 96, 231, 0.15));"
+              style="max-height: 360px;"
             />
           </div>
 
           <div class="extra-col">
             {extraServicesRight.map((item) => (
-              <div class="extra-item">
+              <div class="glow-card extra-item reveal">
                 <span class="extra-num">{item.num}</span>
                 <div>
                   <h3>{item.title}</h3>
@@ -338,71 +330,80 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
       </div>
     </section>
 
-    <!-- Contact Section (#hablemos) -->
-    <section id="hablemos" class="contact-section">
+    <!-- Direct Contact Section (#hablemos) -->
+    <section id="hablemos" class="section-pad" style="padding-top: 40px;">
       <div class="container">
         <div class="contact-grid">
-          <div class="contact-info-card">
+          <div class="glow-card contact-info-card reveal">
             <div>
-              <span class="section-eyebrow">Detalle de contacto</span>
-              <h2>¿Estás listo para optimizar tu TI?</h2>
-              <p class="contact-info-intro">
-                Comunícate con nosotros en cualquier momento. Nos esforzamos por responder a todas sus consultas en un plazo de 24 horas en días laborables. Estaremos encantados de responder a sus preguntas.
+              <span class="eyebrow">
+                <span class="eyebrow-dot" aria-hidden="true"></span>
+                Contacto Directo
+              </span>
+              <h2 class="section-title" style="font-size: clamp(1.75rem, 3vw, 2.35rem);">
+                ¿Estás listo para optimizar tu TI?
+              </h2>
+              <p style="color: var(--text-secondary); font-size: 0.96rem;">
+                Comunícate con nosotros en cualquier momento. Nos esforzamos por responder todas tus consultas en un plazo de 24 horas en días laborables.
               </p>
             </div>
 
             <div class="contact-list">
               <div class="contact-row">
-                <span class="contact-row-icon" aria-hidden="true">📍</span>
+                <span aria-hidden="true">📍</span>
                 <div>
-                  <div class="contact-row-label">Dirección:</div>
+                  <div class="contact-row-label">Dirección</div>
                   <div class="contact-row-val">Santiago - Chillán</div>
                 </div>
               </div>
 
               <a href="mailto:info@torobyte.com" class="contact-row">
-                <span class="contact-row-icon" aria-hidden="true">✉️</span>
+                <span aria-hidden="true">✉️</span>
                 <div>
-                  <div class="contact-row-label">Correo contacto:</div>
+                  <div class="contact-row-label">Correo contacto</div>
                   <div class="contact-row-val">info@torobyte.com</div>
                 </div>
               </a>
 
               <a href="tel:+56228400444" class="contact-row">
-                <span class="contact-row-icon" aria-hidden="true">📞</span>
+                <span aria-hidden="true">📞</span>
                 <div>
-                  <div class="contact-row-label">Teléfono:</div>
+                  <div class="contact-row-label">Teléfono</div>
                   <div class="contact-row-val">+56 22 840 0444</div>
                 </div>
               </a>
 
               <a href="https://wa.me/56930801852" target="_blank" rel="noopener noreferrer" class="contact-row">
-                <span class="contact-row-icon" aria-hidden="true">💬</span>
+                <span aria-hidden="true">💬</span>
                 <div>
-                  <div class="contact-row-label">WhatsApp:</div>
+                  <div class="contact-row-label">WhatsApp</div>
                   <div class="contact-row-val">+56 9 3080 1852</div>
                 </div>
               </a>
 
               <a href="https://wa.me/56954159157" target="_blank" rel="noopener noreferrer" class="contact-row">
-                <span class="contact-row-icon" aria-hidden="true">💬</span>
+                <span aria-hidden="true">💬</span>
                 <div>
-                  <div class="contact-row-label">WhatsApp:</div>
+                  <div class="contact-row-label">WhatsApp</div>
                   <div class="contact-row-val">+56 9 5415 9157</div>
                 </div>
               </a>
             </div>
           </div>
 
-          <div class="contact-form-wrap">
-            <span class="section-eyebrow">¡Hablemos!</span>
-            <h2 class="section-title" style="margin-bottom: 6px;">¿Estás listo?</h2>
+          <div class="glow-card contact-form-card reveal">
+            <span class="eyebrow">
+              <span class="eyebrow-dot" aria-hidden="true"></span>
+              ¡Hablemos!
+            </span>
+            <h2 class="section-title" style="font-size: clamp(1.75rem, 3vw, 2.35rem); margin-bottom: 8px;">
+              Agenda tu asesoría
+            </h2>
             <p style="color: var(--text-muted); font-size: 0.94rem;">
-              Completa el formulario y un especialista de Torobyte se pondrá en contacto contigo.
+              Cuéntanos qué necesita tu empresa y un especialista de Torobyte se pondrá en contacto contigo.
             </p>
 
             <form id="contactForm" class="form-grid" novalidate>
-              <!-- Honeypot anti-bot field -->
               <input type="text" name="website" tabindex="-1" autocomplete="off" style="position: absolute; left: -9999px;" aria-hidden="true" />
 
               <div class="form-field">
@@ -427,7 +428,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
 
               <div class="form-field full">
                 <label for="f-mensaje">Mensaje <span>*</span></label>
-                <textarea id="f-mensaje" name="mensaje" class="form-textarea" required placeholder="Cuéntanos qué necesitas: soporte TI, Torobyte Remoto, Marca Blanca, VPS, redes o desarrollo web..."></textarea>
+                <textarea id="f-mensaje" name="mensaje" class="form-textarea" required placeholder="Soporte TI mensual, Torobyte Remoto, Marca Blanca, Cloud VPS, redes o desarrollo a medida..."></textarea>
               </div>
 
               {turnstileSiteKey && (
@@ -437,8 +438,8 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
               )}
 
               <div class="form-field full">
-                <button type="submit" class="btn-solid btn-solid-primary" id="submitBtn" style="width: fit-content; padding: 13px 34px;">
-                  Enviar
+                <button type="submit" class="btn btn-primary" id="submitBtn" style="width: fit-content;">
+                  Enviar mensaje →
                 </button>
                 <div class="form-status" id="formStatus" role="status" aria-live="polite"></div>
               </div>
@@ -457,16 +458,16 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
   )}
 
   <script is:inline>
-    // Theme toggle
+    // 1. Theme Toggle
     const themeToggle = document.getElementById('themeToggle');
     themeToggle?.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
+      const current = document.documentElement.getAttribute('data-theme') || 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem('torobyte-theme', next);
     });
 
-    // Mobile drawer
+    // 2. Mobile Drawer
     const mobileBtn = document.getElementById('mobileMenuBtn');
     const mobileDrawer = document.getElementById('mobileDrawer');
     mobileBtn?.addEventListener('click', () => {
@@ -477,35 +478,125 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
       a.addEventListener('click', () => mobileDrawer.classList.remove('open'));
     });
 
-    // Hero carousel
+    // 3. Hero Carousel
     const slides = Array.from(document.querySelectorAll('.hero-slide'));
     const dots = Array.from(document.querySelectorAll('.hero-dot'));
+    const slideLabel = document.getElementById('heroSlideLabel');
     let currentSlide = 0;
     function showSlide(index) {
       currentSlide = (index + slides.length) % slides.length;
       slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
       dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+      if (slideLabel && slides[currentSlide]) {
+        slideLabel.textContent = slides[currentSlide].getAttribute('data-label') || '';
+      }
     }
     dots.forEach((dot) => {
       dot.addEventListener('click', () => showSlide(Number(dot.dataset.goto)));
     });
-    let heroTimer = setInterval(() => showSlide(currentSlide + 1), 7000);
+    let heroTimer = setInterval(() => showSlide(currentSlide + 1), 7500);
     document.getElementById('heroSlides')?.addEventListener('mouseenter', () => clearInterval(heroTimer));
     document.getElementById('heroSlides')?.addEventListener('mouseleave', () => {
-      heroTimer = setInterval(() => showSlide(currentSlide + 1), 7000);
+      heroTimer = setInterval(() => showSlide(currentSlide + 1), 7500);
     });
 
-    // Testimonials carousel
-    const tCards = Array.from(document.querySelectorAll('.testimonial-card'));
-    let tIdx = 0;
-    function showTestimonial(i) {
-      tIdx = (i + tCards.length) % tCards.length;
-      tCards.forEach((c, idx) => c.classList.toggle('active', idx === tIdx));
-    }
-    document.getElementById('prevTestimonial')?.addEventListener('click', () => showTestimonial(tIdx - 1));
-    document.getElementById('nextTestimonial')?.addEventListener('click', () => showTestimonial(tIdx + 1));
+    // 4. Pointer-Following Glow on Bento / Glass Cards (60fps)
+    document.querySelectorAll('.glow-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      }, { passive: true });
+    });
 
-    // Modals
+    // 5. Scroll Reveal + Animated Impact Counters
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const revealEls = document.querySelectorAll('.reveal');
+    if (reduceMotion) {
+      revealEls.forEach((el) => el.classList.add('is-visible'));
+    } else {
+      const revealObs = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+      revealEls.forEach((el) => revealObs.observe(el));
+    }
+
+    // Counters
+    const counterEls = document.querySelectorAll('[data-count]');
+    const counterObs = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = Number(el.getAttribute('data-count')) || 0;
+        const suffix = el.getAttribute('data-suffix') || '';
+        if (reduceMotion) {
+          el.textContent = `${target}${suffix}`;
+          counterObs.unobserve(el);
+          return;
+        }
+        const duration = 1200;
+        const start = performance.now();
+        function tick(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = `${Math.round(target * eased)}${suffix}`;
+          if (progress < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+        counterObs.unobserve(el);
+      });
+    }, { threshold: 0.3 });
+    counterEls.forEach((el) => counterObs.observe(el));
+
+    // 6. 60fps Multi-layer Scroll + Cursor Parallax (Desktop only, respects reduced-motion)
+    if (!reduceMotion) {
+      const parallaxEls = Array.from(document.querySelectorAll('[data-parallax]'));
+      let mouseX = 0;
+      let mouseY = 0;
+      let ticking = false;
+
+      function updateParallax() {
+        ticking = false;
+        if (window.innerWidth < 900) {
+          parallaxEls.forEach((el) => { el.style.transform = ''; });
+          return;
+        }
+        const vh = window.innerHeight;
+        parallaxEls.forEach((el) => {
+          const speed = parseFloat(el.getAttribute('data-parallax') || '0');
+          const mouseFactor = parseFloat(el.getAttribute('data-mouse') || '0');
+          const rect = el.getBoundingClientRect();
+          const centerOffset = (rect.top + rect.height / 2 - vh / 2) / vh;
+          const py = centerOffset * speed * 120;
+          const mx = mouseX * mouseFactor;
+          const my = mouseY * mouseFactor;
+          el.style.transform = `translate3d(${mx.toFixed(1)}px, ${(py + my).toFixed(1)}px, 0)`;
+        });
+      }
+
+      function requestTick() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateParallax);
+        }
+      }
+
+      window.addEventListener('scroll', requestTick, { passive: true });
+      window.addEventListener('resize', requestTick, { passive: true });
+      window.addEventListener('pointermove', (e) => {
+        if (window.innerWidth < 900) return;
+        mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+        requestTick();
+      }, { passive: true });
+    }
+
+    // 7. Modals
     function closeAllModals() {
       document.querySelectorAll('.modal-overlay.open').forEach((m) => m.classList.remove('open'));
       document.body.style.overflow = '';
@@ -533,14 +624,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
       if (e.key === 'Escape') closeAllModals();
     });
 
-    // Back to top
+    // 8. Back to Top
     const btt = document.getElementById('backToTop');
     window.addEventListener('scroll', () => {
       btt?.classList.toggle('visible', window.scrollY > 420);
     }, { passive: true });
     btt?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
-    // Contact form submit -> /api/contact (Cloudflare Pages Function or Docker API)
+    // 9. Contact Form
     const form = document.getElementById('contactForm');
     const statusEl = document.getElementById('formStatus');
     const submitBtn = document.getElementById('submitBtn');
@@ -571,14 +662,14 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
           statusEl.textContent = '¡Gracias! Tu mensaje fue enviado correctamente. Te responderemos dentro de 24 horas hábiles.';
           form.reset();
         } else {
-          throw new Error(data.error || 'No se pudo enviar el mensaje en este momento.');
+          throw new Error(data.error || 'Formulario en configuración. Escríbenos directo a info@torobyte.com o WhatsApp +56 9 5415 9157.');
         }
       } catch (err) {
         statusEl.className = 'form-status error';
-        statusEl.textContent = err.message || 'Error de conexión. También puedes escribirnos directo a info@torobyte.com o por WhatsApp.';
+        statusEl.textContent = err.message || 'También puedes escribirnos directo a info@torobyte.com o por WhatsApp.';
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Enviar';
+        submitBtn.textContent = 'Enviar mensaje →';
       }
     });
   </script>
