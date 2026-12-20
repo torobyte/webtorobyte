@@ -561,8 +561,7 @@ section[id] {
 }
 
 .torobot-3d-fallback.hidden {
-  opacity: 0;
-  pointer-events: none;
+  display: none;
 }
 
 .torobot-3d-canvas {
