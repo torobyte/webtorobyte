@@ -1,5 +1,4 @@
 ---
-import Torobot3D from './Torobot3D.astro';
 ---
 
 <section id="inicio" class="hero-section">
@@ -40,8 +39,14 @@ import Torobot3D from './Torobot3D.astro';
             <span class="hero-meta-item">Santiago · Chillán</span>
           </div>
         </div>
-        <div class="hero-visual">
-          <Torobot3D />
+        <div class="hero-visual" data-parallax="-0.08" data-mouse="-16">
+          <div class="hero-visual-glow" aria-hidden="true"></div>
+          <img
+            src="/images/mascota/mascota-exito.png"
+            alt="Mascota Torobyte celebrando resultados desde el primer día"
+            width="430"
+            height="430"
+          />
         </div>
       </div>
 
