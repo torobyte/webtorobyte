@@ -1,15 +1,52 @@
 {
   "clientes": [
-    { "name": "Albatros Cargo", "src": "/images/clients/albatros.png" },
-    { "name": "Medovic", "src": "/images/clients/medovic.png" },
-    { "name": "Melcom", "src": "/images/clients/melcom.png" },
-    { "name": "Yudelevich", "src": "/images/clients/yudelevich.png" },
-    { "name": "Belmax Consultores", "src": "/images/clients/belmax.webp" },
-    { "name": "Cueca", "src": "/images/clients/cueca.png" },
-    { "name": "CEHP", "src": "/images/clients/cehp.webp" },
-    { "name": "FMA", "src": "/images/clients/fma.png" },
-    { "name": "CNMG", "src": "/images/clients/cnmg.png" },
-    { "name": "Vista El Valle", "src": "/images/clients/vista-el-valle.webp" },
-    { "name": "Mágica", "src": "/images/clients/magica.png" }
+    {
+      "name": "Albatros Cargo",
+      "src": "/images/clients/albatros.png"
+    },
+    {
+      "name": "Medovic",
+      "src": "/images/clients/medovic.png"
+    },
+    {
+      "name": "Melcom",
+      "src": "/images/clients/melcom.png"
+    },
+    {
+      "name": "Yudelevich",
+      "src": "/images/clients/yudelevich.png"
+    },
+    {
+      "name": "Belmax Consultores",
+      "src": "/images/clients/belmax.webp"
+    },
+    {
+      "name": "Cueca",
+      "src": "/images/clients/cueca.png"
+    },
+    {
+      "name": "CEHP",
+      "src": "/images/clients/cehp.webp"
+    },
+    {
+      "name": "FMA",
+      "src": "/images/clients/fma.png"
+    },
+    {
+      "name": "CNMG",
+      "src": "/images/clients/cnmg.png"
+    },
+    {
+      "name": "Vista El Valle",
+      "src": "/images/clients/vista-el-valle.webp"
+    },
+    {
+      "name": "Mágica",
+      "src": "/images/clients/magica.png"
+    },
+    {
+      "name": "Escuela de Comercio",
+      "src": "/images/clients/logo-escs-blanco-300px-mxxfkuep.png"
+    }
   ]
 }
