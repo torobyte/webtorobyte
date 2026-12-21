@@ -695,6 +695,11 @@ section[id] {
   transition: opacity 0.25s ease, filter 0.25s ease, transform 0.25s ease;
 }
 
+.client-logo-item.dark-bg {
+  background: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
 .client-logo-item:hover {
   opacity: 1;
   filter: grayscale(0%);

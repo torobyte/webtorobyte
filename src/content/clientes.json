@@ -42,7 +42,8 @@
     },
     {
       "name": "Escuela de Comercio",
-      "src": "/images/clients/logo-escs-blanco-300px-mxxfkuep.png"
+      "src": "/images/clients/logo-escs-blanco-300px-mxxfkuep.png",
+      "darkBg": true
     }
   ]
 }

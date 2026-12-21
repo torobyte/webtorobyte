@@ -288,8 +288,8 @@ const bentoMeta = [
     <!-- Client Logos Marquee (below Testimonials) -->
     <section class="clients-section" aria-label="Empresas que confían en Torobyte">
       <div class="clients-marquee">
-        {[...clientLogos, ...clientLogos].map((client) => (
-          <div class="client-logo-item">
+        {[...clientLogos, ...clientLogos].map((client: { name: string; src: string; darkBg?: boolean }) => (
+          <div class={`client-logo-item ${client.darkBg ? 'dark-bg' : ''}`}>
             <img src={client.src} alt={client.name} loading="lazy" />
           </div>
         ))}

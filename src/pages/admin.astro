@@ -266,6 +266,7 @@ import Layout from '../layouts/Layout.astro';
       activeTab: 'general',
       files: {},
       shas: {},
+      previews: {},
     };
 
     const TAB_META = {
@@ -563,8 +564,8 @@ import Layout from '../layouts/Layout.astro';
           ${data.clientes.map((c, idx) => `
             <div class="admin-card" style="padding: 18px;">
               <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
-                <div style="background: rgba(255,255,255,0.92); padding: 8px 14px; border-radius: 10px; height: 48px; display: flex; align-items: center;">
-                  <img src="${esc(c.src)}" alt="${esc(c.name)}" style="max-height: 32px; max-width: 110px; object-fit: contain;" />
+                <div style="background: ${c.darkBg ? '#0f172a' : 'rgba(255,255,255,0.92)'}; border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; height: 48px; display: flex; align-items: center;">
+                  <img src="${esc(state.previews[c.src] || c.src)}" alt="${esc(c.name)}" style="max-height: 32px; max-width: 110px; object-fit: contain;" />
                 </div>
                 <button type="button" class="btn btn-danger btn-sm" data-del-client="${idx}">Eliminar</button>
               </div>
@@ -572,6 +573,10 @@ import Layout from '../layouts/Layout.astro';
                 <label>Nombre empresa</label>
                 <input class="form-input" data-cl="${idx}" data-k="name" value="${esc(c.name)}" />
               </div>
+              <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--text-secondary); cursor: pointer;">
+                <input type="checkbox" data-cl-dark="${idx}" ${c.darkBg ? 'checked' : ''} />
+                Fondo oscuro (activar si el logo es blanco)
+              </label>
               <div class="admin-field">
                 <label>Ruta de imagen</label>
                 <input class="form-input mono" style="font-size: 0.78rem;" data-cl="${idx}" data-k="src" value="${esc(c.src)}" />
@@ -583,6 +588,12 @@ import Layout from '../layouts/Layout.astro';
 
       root.querySelectorAll('[data-cl]').forEach((el) => {
         el.addEventListener('input', () => { data.clientes[Number(el.dataset.cl)][el.dataset.k] = el.value; });
+      });
+      root.querySelectorAll('[data-cl-dark]').forEach((el) => {
+        el.addEventListener('change', () => {
+          data.clientes[Number(el.dataset.clDark)].darkBg = el.checked;
+          renderClientes();
+        });
       });
       root.querySelectorAll('[data-del-client]').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -610,15 +621,13 @@ import Layout from '../layouts/Layout.astro';
         btn.disabled = true;
         btn.textContent = 'Subiendo logo...';
         try {
-          const base64 = await new Promise((resolve, reject) => {
+          const dataUrl = await new Promise((resolve, reject) => {
             const reader = new FileReader();
-            reader.onload = () => {
-              const str = String(reader.result || '');
-              resolve(str.includes(',') ? str.split(',')[1] : str);
-            };
+            reader.onload = () => resolve(String(reader.result || ''));
             reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
             reader.readAsDataURL(file);
           });
+          const base64 = dataUrl.includes(',') ? dataUrl.split(',')[1] : dataUrl;
 
           const res = await fetch('/api/admin/upload', {
             method: 'POST',
@@ -628,9 +637,11 @@ import Layout from '../layouts/Layout.astro';
           const result = await res.json();
           if (!res.ok || !result.ok) throw new Error(result.error || 'Error al subir logo.');
 
-          data.clientes.push({ name, src: result.path });
+          state.previews[result.path] = dataUrl;
+          const isWhiteHint = file.name.toLowerCase().includes('blanco') || file.name.toLowerCase().includes('white');
+          data.clientes.push({ name, src: result.path, darkBg: isWhiteHint });
           renderClientes();
-          showToast('Logo subido. Presiona "Guardar y Publicar" para actualizar la web.', 'ok');
+          showToast('Logo subido. Presiona "Guardar y Publicar" y espera ~40 segundos para verlo en torobyte.com.', 'ok');
         } catch (err) {
           showToast(err.message || 'Error al subir imagen.', 'err');
         } finally {
