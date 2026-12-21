@@ -2,20 +2,9 @@ import serviciosData from '../content/servicios.json';
 import generalData from '../content/general.json';
 import testimoniosData from '../content/testimonios.json';
 import herramientasData from '../content/herramientas.json';
+import clientesData from '../content/clientes.json';
 
-export const clientLogos = [
-  { name: 'Albatros Cargo', src: '/images/clients/albatros.png' },
-  { name: 'Medovic', src: '/images/clients/medovic.png' },
-  { name: 'Melcom', src: '/images/clients/melcom.png' },
-  { name: 'Yudelevich', src: '/images/clients/yudelevich.png' },
-  { name: 'Belmax Consultores', src: '/images/clients/belmax.webp' },
-  { name: 'Cueca', src: '/images/clients/cueca.png' },
-  { name: 'CEHP', src: '/images/clients/cehp.webp' },
-  { name: 'FMA', src: '/images/clients/fma.png' },
-  { name: 'CNMG', src: '/images/clients/cnmg.png' },
-  { name: 'Vista El Valle', src: '/images/clients/vista-el-valle.webp' },
-  { name: 'Mágica', src: '/images/clients/magica.png' },
-];
+export const clientLogos = clientesData.clientes;
 
 export const mainServices = serviciosData.servicios;
 export const generalConfig = generalData;

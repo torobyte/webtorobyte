@@ -219,6 +219,9 @@ import Layout from '../layouts/Layout.astro';
       <button type="button" class="admin-nav-btn" data-tab="herramientas">
         Cloud &amp; VPN
       </button>
+      <button type="button" class="admin-nav-btn" data-tab="clientes">
+        Clientes (Carrusel)
+      </button>
 
       <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px;">
         <a href="/" target="_blank" class="btn btn-glass btn-sm" style="width: 100%;">Ver sitio en vivo ↗</a>
@@ -250,6 +253,9 @@ import Layout from '../layouts/Layout.astro';
 
       <!-- TAB 4: HERRAMIENTAS -->
       <section class="admin-panel" id="tab-herramientas"></section>
+
+      <!-- TAB 5: CLIENTES (CARRUSEL) -->
+      <section class="admin-panel" id="tab-clientes"></section>
     </main>
   </div>
 
@@ -267,6 +273,7 @@ import Layout from '../layouts/Layout.astro';
       servicios: { file: 'servicios.json', title: 'Servicios Corporativos y Modales' },
       testimonios: { file: 'testimonios.json', title: 'Testimonios Reales' },
       herramientas: { file: 'herramientas.json', title: 'Herramientas Cloud & VPN' },
+      clientes: { file: 'clientes.json', title: 'Logos de Clientes (Carrusel)' },
     };
 
     const MASCOT_OPTIONS = [
@@ -527,11 +534,118 @@ import Layout from '../layouts/Layout.astro';
       });
     }
 
+    function renderClientes() {
+      const data = state.files['clientes.json'];
+      if (!data) return;
+      const root = document.getElementById('tab-clientes');
+      root.innerHTML = `
+        <div class="admin-card">
+          <h3>Agregar nuevo cliente al carrusel</h3>
+          <p style="font-size: 0.88rem; color: var(--text-muted);">
+            Sube el logo de tu cliente (PNG, WEBP, JPG o SVG, máx. 2 MB) y luego presiona <strong>Guardar y Publicar</strong>.
+          </p>
+          <div class="admin-row-2">
+            <div class="admin-field">
+              <label>Nombre de la empresa</label>
+              <input id="newClientName" class="form-input" placeholder="Ej. Empresa Ejemplo S.A." />
+            </div>
+            <div class="admin-field">
+              <label>Logo de la empresa</label>
+              <input id="newClientFile" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="form-input" style="padding: 9px 12px;" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-primary btn-sm" id="uploadClientBtn" style="width: fit-content;">
+            + Subir y agregar al carrusel
+          </button>
+        </div>
+
+        <div class="admin-row-2">
+          ${data.clientes.map((c, idx) => `
+            <div class="admin-card" style="padding: 18px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px;">
+                <div style="background: rgba(255,255,255,0.92); padding: 8px 14px; border-radius: 10px; height: 48px; display: flex; align-items: center;">
+                  <img src="${esc(c.src)}" alt="${esc(c.name)}" style="max-height: 32px; max-width: 110px; object-fit: contain;" />
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" data-del-client="${idx}">Eliminar</button>
+              </div>
+              <div class="admin-field">
+                <label>Nombre empresa</label>
+                <input class="form-input" data-cl="${idx}" data-k="name" value="${esc(c.name)}" />
+              </div>
+              <div class="admin-field">
+                <label>Ruta de imagen</label>
+                <input class="form-input mono" style="font-size: 0.78rem;" data-cl="${idx}" data-k="src" value="${esc(c.src)}" />
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      root.querySelectorAll('[data-cl]').forEach((el) => {
+        el.addEventListener('input', () => { data.clientes[Number(el.dataset.cl)][el.dataset.k] = el.value; });
+      });
+      root.querySelectorAll('[data-del-client]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          data.clientes.splice(Number(btn.dataset.delClient), 1);
+          renderClientes();
+        });
+      });
+
+      document.getElementById('uploadClientBtn')?.addEventListener('click', async () => {
+        const nameInput = document.getElementById('newClientName');
+        const fileInput = document.getElementById('newClientFile');
+        const btn = document.getElementById('uploadClientBtn');
+        const file = fileInput?.files?.[0];
+        const name = (nameInput?.value || '').trim();
+
+        if (!name || !file) {
+          showToast('Ingresa el nombre de la empresa y selecciona el logo.', 'err');
+          return;
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          showToast('El archivo supera el máximo de 2 MB.', 'err');
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = 'Subiendo logo...';
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => {
+              const str = String(reader.result || '');
+              resolve(str.includes(',') ? str.split(',')[1] : str);
+            };
+            reader.onerror = () => reject(new Error('No se pudo leer el archivo.'));
+            reader.readAsDataURL(file);
+          });
+
+          const res = await fetch('/api/admin/upload', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ filename: file.name, base64 }),
+          });
+          const result = await res.json();
+          if (!res.ok || !result.ok) throw new Error(result.error || 'Error al subir logo.');
+
+          data.clientes.push({ name, src: result.path });
+          renderClientes();
+          showToast('Logo subido. Presiona "Guardar y Publicar" para actualizar la web.', 'ok');
+        } catch (err) {
+          showToast(err.message || 'Error al subir imagen.', 'err');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '+ Subir y agregar al carrusel';
+        }
+      });
+    }
+
     function renderAll() {
       renderGeneral();
       renderServicios();
       renderTestimonios();
       renderHerramientas();
+      renderClientes();
     }
 
     // Tab switching

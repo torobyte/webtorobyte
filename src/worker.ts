@@ -36,6 +36,7 @@ const ALLOWED_CONTENT_FILES = new Set([
   'servicios.json',
   'testimonios.json',
   'herramientas.json',
+  'clientes.json',
 ]);
 
 function escapeHtml(input: string): string {
@@ -231,6 +232,61 @@ async function handleAdminSave(request: Request, env: Env): Promise<Response> {
 
   const saved = (await putRes.json()) as { content?: { sha?: string } };
   return json({ ok: true, sha: saved.content?.sha });
+}
+
+async function handleAdminUpload(request: Request, env: Env): Promise<Response> {
+  if (request.method !== 'POST') return json({ ok: false, error: 'Método no permitido.' }, 405);
+  if (!(await verifySession(request, env))) {
+    return json({ ok: false, error: 'Sesión expirada. Vuelve a iniciar sesión.' }, 401);
+  }
+  if (!env.GITHUB_TOKEN) {
+    return json({ ok: false, error: 'Falta configurar GITHUB_TOKEN en Cloudflare Workers.' }, 503);
+  }
+
+  let body: { filename?: string; base64?: string };
+  try {
+    body = (await request.json()) as { filename?: string; base64?: string };
+  } catch {
+    return json({ ok: false, error: 'Solicitud inválida.' }, 400);
+  }
+
+  const rawName = (body.filename || '').toLowerCase().trim();
+  const extMatch = rawName.match(/\.(png|jpg|jpeg|webp|svg)$/);
+  if (!extMatch || !body.base64) {
+    return json({ ok: false, error: 'Solo se permiten imágenes PNG, JPG, WEBP o SVG.' }, 400);
+  }
+
+  // Max ~2MB base64 payload
+  if (body.base64.length > 2_800_000) {
+    return json({ ok: false, error: 'La imagen supera el máximo de 2 MB.' }, 400);
+  }
+
+  const cleanBase = rawName
+    .replace(/\.[^.]+$/, '')
+    .replace(/[^a-z0-9-_]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40) || 'cliente';
+  const ext = extMatch[1];
+  const finalName = `${cleanBase}-${Date.now().toString(36)}.${ext}`;
+  const repoPath = `public/images/clients/${finalName}`;
+  const branch = env.GITHUB_BRANCH || 'main';
+
+  const putRes = await githubFetch(env, `contents/${repoPath}`, {
+    method: 'PUT',
+    body: JSON.stringify({
+      message: `admin: subir logo cliente ${finalName}`,
+      content: body.base64,
+      branch,
+    }),
+  });
+
+  if (!putRes.ok) {
+    const errText = await putRes.text();
+    console.error(JSON.stringify({ event: 'admin_upload_error', status: putRes.status, errText }));
+    return json({ ok: false, error: `Error al subir imagen a GitHub (HTTP ${putRes.status}).` }, 502);
+  }
+
+  return json({ ok: true, path: `/images/clients/${finalName}` });
 }
 
 async function sendViaSmtp(opts: {
@@ -572,8 +628,12 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // 301 redirect www.torobyte.com -> torobyte.com for canonical SEO
-    if (url.hostname === 'www.torobyte.com') {
+    // 301 redirect www.torobyte.com -> torobyte.com ONLY for GET/HEAD page navigation (never /api/*)
+    if (
+      url.hostname === 'www.torobyte.com' &&
+      !url.pathname.startsWith('/api/') &&
+      (request.method === 'GET' || request.method === 'HEAD')
+    ) {
       url.hostname = 'torobyte.com';
       return Response.redirect(url.toString(), 301);
     }
@@ -583,6 +643,7 @@ export default {
     if (url.pathname === '/api/admin/logout') return handleAdminLogout();
     if (url.pathname === '/api/admin/content') return handleAdminLoad(request, env);
     if (url.pathname === '/api/admin/save') return handleAdminSave(request, env);
+    if (url.pathname === '/api/admin/upload') return handleAdminUpload(request, env);
 
     const response = await env.ASSETS.fetch(request);
 
