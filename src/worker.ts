@@ -384,15 +384,115 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
   const toEmail = env.CONTACT_TO_EMAIL || 'info@torobyte.com';
   const fromEmail = env.CONTACT_FROM_EMAIL || env.SMTP_USER || 'web@torobyte.com';
   const subject = `[Torobyte Web] Nueva consulta de ${nombre} (${empresa})`;
-  const htmlContent = `
-    <h2>Nuevo mensaje desde torobyte.com</h2>
-    <p><strong>Nombre:</strong> ${escapeHtml(nombre)}</p>
-    <p><strong>Correo:</strong> ${escapeHtml(correo)}</p>
-    <p><strong>Teléfono:</strong> ${escapeHtml(telefono || 'No indicado')}</p>
-    <p><strong>Empresa:</strong> ${escapeHtml(empresa)}</p>
-    <p><strong>Mensaje:</strong></p>
-    <p>${escapeHtml(mensaje).replace(/\n/g, '<br/>')}</p>
-  `;
+  const fechaChile = new Intl.DateTimeFormat('es-CL', {
+    dateStyle: 'long',
+    timeStyle: 'short',
+    timeZone: 'America/Santiago',
+  }).format(new Date());
+  const waDigits = telefono.replace(/[^\d]/g, '');
+  const htmlContent = `<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nueva consulta web – Torobyte</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f5f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#0f172a;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f1f5f9;padding:32px 16px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:16px;overflow:hidden;border:1px solid #e2e8f0;box-shadow:0 10px 30px rgba(15,23,42,0.08);">
+          <!-- Top Accent Bar -->
+          <tr>
+            <td style="height:4px;background:linear-gradient(90deg,#2563eb 0%,#06b6d4 100%);font-size:0;line-height:0;">&nbsp;</td>
+          </tr>
+          <!-- Corporate Dark Header -->
+          <tr>
+            <td style="background-color:#0a0e17;padding:28px 32px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="left" valign="middle">
+                    <img src="https://torobyte.com/images/brand/logo-blanco.png" alt="Torobyte" height="34" style="display:block;height:34px;width:auto;border:0;" />
+                  </td>
+                  <td align="right" valign="middle">
+                    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background-color:rgba(6,182,212,0.16);border:1px solid rgba(6,182,212,0.4);color:#38bdf8;font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">
+                      Nueva Consulta Web
+                    </span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Intro -->
+          <tr>
+            <td style="padding:28px 32px 8px;">
+              <h1 style="margin:0 0 8px;font-size:20px;line-height:1.3;color:#0f172a;font-weight:800;">
+                Has recibido un nuevo mensaje desde torobyte.com
+              </h1>
+              <p style="margin:0;font-size:13px;color:#64748b;">
+                Recibido el ${escapeHtml(fechaChile)} (hora de Chile)
+              </p>
+            </td>
+          </tr>
+          <!-- Contact Details Table -->
+          <tr>
+            <td style="padding:18px 32px;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+                <tr>
+                  <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;width:130px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;">Nombre</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:700;color:#0f172a;">${escapeHtml(nombre)}</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;">Empresa</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:14px;font-weight:600;color:#0f172a;">${escapeHtml(empresa)}</td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;">Correo</td>
+                  <td style="padding:12px 16px;border-bottom:1px solid #e2e8f0;font-size:14px;">
+                    <a href="mailto:${escapeHtml(correo)}" style="color:#2563eb;font-weight:600;text-decoration:none;">${escapeHtml(correo)}</a>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:12px 16px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;color:#64748b;">Teléfono</td>
+                  <td style="padding:12px 16px;font-size:14px;color:#0f172a;">
+                    ${telefono ? `<a href="tel:${escapeHtml(telefono)}" style="color:#0f172a;font-weight:600;text-decoration:none;">${escapeHtml(telefono)}</a>${waDigits.length >= 8 ? ` &nbsp;·&nbsp; <a href="https://wa.me/${escapeHtml(waDigits)}" style="color:#0891b2;font-weight:600;text-decoration:none;">Abrir WhatsApp ↗</a>` : ''}` : '<span style="color:#94a3b8;">No indicado</span>'}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <!-- Message Box -->
+          <tr>
+            <td style="padding:4px 32px 24px;">
+              <div style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:#64748b;margin-bottom:8px;">
+                Mensaje del cliente
+              </div>
+              <div style="background-color:#f8fafc;border-left:4px solid #2563eb;border-top:1px solid #e2e8f0;border-right:1px solid #e2e8f0;border-bottom:1px solid #e2e8f0;border-radius:0 12px 12px 0;padding:18px 20px;font-size:15px;line-height:1.65;color:#1e293b;">
+                ${escapeHtml(mensaje).replace(/\n/g, '<br/>')}
+              </div>
+            </td>
+          </tr>
+          <!-- Action CTA -->
+          <tr>
+            <td style="padding:0 32px 30px;">
+              <a href="mailto:${escapeHtml(correo)}?subject=${encodeURIComponent(`Re: Consulta en Torobyte – ${empresa}`)}" style="display:inline-block;padding:12px 24px;border-radius:999px;background-color:#2563eb;color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;">
+                Responder a ${escapeHtml(nombre)} →
+              </a>
+            </td>
+          </tr>
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#f8fafc;border-top:1px solid #e2e8f0;padding:18px 32px;text-align:center;font-size:12px;color:#64748b;">
+              <strong>Servicios Informáticos Torobyte Ltda.</strong> · Santiago – Chillán, Chile<br />
+              Enviado automáticamente desde <a href="https://torobyte.com" style="color:#2563eb;text-decoration:none;">torobyte.com</a>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
 
   if (env.SMTP_HOST && env.SMTP_USER && env.SMTP_PASS) {
     try {

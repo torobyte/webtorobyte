@@ -1,0 +1,1139 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Editor de Firma PRO — Server JSON</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --line:rgba(255,255,255,.12);
+      --muted:rgba(255,255,255,.70);
+      --text:#ffffff;
+      --ok:#18a96b;
+      --danger:#ff5a6f;
+      --shadow: 0 16px 44px rgba(0,0,0,.35);
+      --radius:16px;
+      --font: Arial, Helvetica, sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--font);
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 10% 0%, rgba(26,63,154,.30), transparent 60%),
+        radial-gradient(900px 600px at 90% 10%, rgba(245,124,0,.18), transparent 60%),
+        linear-gradient(180deg, #070d19, var(--bg));
+      min-height:100vh;
+    }
+    .container{max-width:1220px;margin:0 auto;padding:20px}
+
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:14px 16px;border:1px solid var(--line);border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      box-shadow:var(--shadow);
+      flex-wrap:wrap;
+    }
+    .brand{display:flex;align-items:center;gap:12px;min-width:260px}
+    .logoMark{
+      width:38px;height:38px;border-radius:12px;
+      background:linear-gradient(135deg, rgba(26,63,154,.85), rgba(0,180,255,.40));
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 10px 24px rgba(0,0,0,.25);
+    }
+    .title{display:flex;flex-direction:column;min-width:0}
+    .title h1{margin:0;font-size:16px;letter-spacing:.2px}
+    .title span{font-size:12px;color:var(--muted)}
+    .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .pill{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:999px;border:1px solid var(--line);
+      background:rgba(255,255,255,.06);color:var(--muted);font-size:12px;
+    }
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(24,169,107,.12)}
+    .btn{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;border-radius:12px;
+      font-weight:800;cursor:pointer;
+      transition:transform .05s ease, background .15s ease;
+      white-space:nowrap;
+    }
+    .btn:hover{background:rgba(255,255,255,.10)}
+    .btn:active{transform:translateY(1px)}
+    .btn-danger{
+      border-color:rgba(255,90,111,.55);
+      background:linear-gradient(180deg, rgba(255,90,111,.25), rgba(255,90,111,.12));
+      color:#ffd6dc;
+    }
+    .btn-soft{border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.05)}
+    .btn-primary{
+      border-color:rgba(26,63,154,.55);
+      background:linear-gradient(180deg, rgba(26,63,154,.95), rgba(26,63,154,.75));
+    }
+
+    .grid{display:grid;grid-template-columns:560px 1fr;gap:14px;margin-top:14px}
+    @media (max-width:1100px){.grid{grid-template-columns:1fr}}
+
+    .panel{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .panelHeader{
+      padding:14px 16px;
+      background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      border-bottom:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    }
+    .panelHeader .h{display:flex;flex-direction:column;gap:3px;min-width:240px}
+    .panelHeader .h b{font-size:13px;letter-spacing:.2px}
+    .panelHeader .h small{color:var(--muted);font-size:12px}
+    .panelBody{padding:14px 16px}
+
+    .section{
+      padding:12px;border:1px solid var(--line);
+      border-radius:14px;background:rgba(0,0,0,.12)
+    }
+    .badge{
+      font-size:11px;color:rgba(255,255,255,.85);
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.06);
+      padding:6px 10px;border-radius:999px;white-space:nowrap;
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+    @media (max-width:520px){.row,.row3{grid-template-columns:1fr}}
+    label{display:block;font-size:12px;color:rgba(255,255,255,.78);margin:0 0 6px}
+    input,select,textarea{
+      width:100%;
+      padding:11px 12px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.06);
+      color:var(--text);
+      outline:none;
+      font-size:13px;
+    }
+    input::placeholder{color:rgba(255,255,255,.40)}
+    input:focus,select:focus,textarea:focus{
+      border-color:rgba(0,190,255,.55);
+      box-shadow:0 0 0 4px rgba(0,190,255,.14);
+      background:rgba(255,255,255,.08);
+    }
+    select{
+      appearance:none;
+      background-image:
+        linear-gradient(45deg,transparent 50%,rgba(255,255,255,.7) 50%),
+        linear-gradient(135deg,rgba(255,255,255,.7) 50%,transparent 50%);
+      background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;
+      background-size:6px 6px,6px 6px;
+      background-repeat:no-repeat;
+      padding-right:36px;
+    }
+    .help{margin-top:8px;font-size:12px;color:var(--muted);line-height:1.35}
+
+    .tabs{
+      display:flex;gap:8px;flex-wrap:wrap;
+      padding:10px 12px;border:1px solid var(--line);
+      border-radius:14px;background:rgba(255,255,255,.04);
+    }
+    .tab{
+      padding:9px 12px;border-radius:12px;
+      border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.05);
+      color:rgba(255,255,255,.88);
+      font-weight:900;font-size:12px;cursor:pointer;
+      user-select:none;
+    }
+    .tab.active{
+      background:linear-gradient(180deg, rgba(26,63,154,.95), rgba(26,63,154,.75));
+      border-color:rgba(26,63,154,.55);
+    }
+    .tabContent{display:none;margin-top:12px}
+    .tabContent.active{display:block}
+
+    .previewTools{
+      display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;
+      margin-bottom:10px;
+    }
+    .previewWrap{
+      padding:16px;border-radius:14px;border:1px solid rgba(0,0,0,.12);
+      background:#ffffff;overflow:auto;box-shadow: 0 10px 26px rgba(0,0,0,.10) inset;
+    }
+    .codeArea{margin-top:12px}
+    .codeArea textarea{min-height:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+
+    .toast{
+      position:fixed;right:16px;bottom:16px;z-index:9999;
+      padding:10px 12px;border-radius:12px;
+      border:1px solid rgba(24,169,107,.35);
+      background:rgba(24,169,107,.16);
+      color:#d7ffef;
+      display:none;backdrop-filter:blur(10px);max-width:420px;
+    }
+    .toast.show{display:block;animation:fade 2.7s ease-in-out}
+    @keyframes fade{0%,100%{opacity:0}12%,88%{opacity:1}}
+
+    .checkRow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+    .check{
+      display:flex;align-items:center;gap:8px;
+      padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.05);
+      color:rgba(255,255,255,.86);
+      font-size:12px;font-weight:800;
+      user-select:none;
+      cursor:pointer;
+      width:max-content;
+    }
+    .check input{width:auto;padding:0;margin:0;transform:scale(1.05)}
+    .disabledHint{opacity:.75}
+
+    .userTools{
+      display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logoMark" aria-hidden="true"></div>
+        <div class="title">
+          <h1>Editor de Firma PRO</h1>
+          <span>Guardado en servidor (PHP + JSON) · Vista previa en vivo</span>
+        </div>
+      </div>
+
+      <div class="actions">
+        <div class="pill">
+          <span class="dot" id="dot"></span>
+          <span id="autosaveStatus">Cargando…</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="panel">
+        <div class="panelHeader">
+          <div class="h">
+            <b>Configuración</b>
+            <small>Por usuario: Nombre + Directo · Lo demás global</small>
+          </div>
+          <span class="badge">Fuente fija: Arial, Helvetica, sans-serif</span>
+        </div>
+
+        <div class="panelBody">
+          <div class="tabs" role="tablist" aria-label="Secciones">
+            <div class="tab active" data-tab="tabUsers">USUARIOS</div>
+            <div class="tab" data-tab="tabGlobal">DATOS GLOBALES</div>
+            <div class="tab" data-tab="tabStyle">ESTILO</div>
+          </div>
+
+          <!-- USUARIOS -->
+          <div class="tabContent active" id="tabUsers">
+            <div class="section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div>
+                  <b>USUARIOS</b>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px">
+                    Se guarda por usuario: <b>Nombre</b> + <b>Directo</b>
+                  </div>
+                </div>
+                <span class="badge">Per-user</span>
+              </div>
+
+              <div class="userTools" style="margin-top:10px">
+                <button class="btn btn-danger" type="button" id="btnDeleteUser">Eliminar usuario</button>
+                <button class="btn btn-soft" type="button" id="btnRenameUser">Renombrar usuario</button>
+                <button class="btn btn-soft" type="button" id="btnNewUser">Nuevo usuario</button>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Usuario</label>
+                  <select id="userSelect"></select>
+                </div>
+                <div>
+                  <label>Acción</label>
+                  <button class="btn btn-soft" type="button" id="btnResetUser" style="width:100%">
+                    Restablecer Nombre/Directo
+                  </button>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Nombre</label>
+                  <input id="fullName">
+                </div>
+                <div>
+                  <label>Directo</label>
+                  <input id="phoneDirect" placeholder="+5699999999">
+                </div>
+              </div>
+
+              <div class="help">
+                ✅ Se guarda en el servidor en <b>data/store.json</b> (no se pierde al cambiar de PC/navegador).
+              </div>
+            </div>
+          </div>
+
+          <!-- DATOS GLOBALES -->
+          <div class="tabContent" id="tabGlobal">
+            <div class="section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div>
+                  <b>DATOS GLOBALES</b>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px">Aplica a todos</div>
+                </div>
+                <span class="badge">Global</span>
+              </div>
+
+              <label style="margin-top:10px">Logo (URL pública)</label>
+              <input id="logoUrl" placeholder="https://tusitio.com/logo.png">
+
+              <div class="checkRow">
+                <label class="check" for="logoLock">
+                  <input type="checkbox" id="logoLock" checked>
+                  Mantener proporción (auto alto)
+                </label>
+                <span class="badge" id="ratioBadge">Ratio: —</span>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Ancho logo (px)</label>
+                  <input id="logoW" type="number" min="1" step="1">
+                </div>
+                <div>
+                  <label>Alto logo (Outlook) (px)</label>
+                  <input id="logoH" type="number" min="1" step="1">
+                </div>
+              </div>
+
+              <div class="help">
+                Outlook necesita <b>alto explícito</b>. Con “Mantener proporción” activo, el alto se calcula solo.
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Cargo / descripción</label>
+                  <input id="role">
+                </div>
+                <div>
+                  <label>Central</label>
+                  <input id="phoneCentral" placeholder="+56222310770">
+                </div>
+              </div>
+
+              <label style="margin-top:10px">Dirección (con Maps)</label>
+              <input id="addr1">
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Horario (línea 1) — sin link</label>
+                  <input id="schedule1">
+                </div>
+                <div>
+                  <label>Horario (línea 2) — sin link</label>
+                  <input id="schedule2">
+                </div>
+              </div>
+
+              <div class="help">Maps solo en dirección. Horarios sin link.</div>
+            </div>
+          </div>
+
+          <!-- ESTILO -->
+          <div class="tabContent" id="tabStyle">
+            <div class="section">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                <div>
+                  <b>ESTILO</b>
+                  <div style="font-size:12px;color:var(--muted);margin-top:4px">Colores, tamaños y espaciados</div>
+                </div>
+                <span class="badge">Global</span>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Grosor nombre</label>
+                  <select id="nameWeight">
+                    <option value="700">Bold</option>
+                    <option value="600">Semi-bold</option>
+                    <option value="500">Medium</option>
+                    <option value="400">Normal</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Alineación vertical logo</label>
+                  <select id="logoVAlign">
+                    <option value="middle">Centro (middle)</option>
+                    <option value="top">Arriba (top)</option>
+                    <option value="bottom">Abajo (bottom)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row3" style="margin-top:10px">
+                <div>
+                  <label>Tamaño nombre (px)</label>
+                  <input id="nameSize" type="number" min="8" max="24">
+                </div>
+                <div>
+                  <label>Tamaño cargo (px)</label>
+                  <input id="roleSize" type="number" min="8" max="24">
+                </div>
+                <div>
+                  <label>Tamaño texto (px)</label>
+                  <input id="textSize" type="number" min="8" max="24">
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Line-height títulos (px)</label>
+                  <input id="titleLineHeight" type="number" step="1" placeholder="Ej: 14">
+                </div>
+                <div>
+                  <label>Line-height texto (px)</label>
+                  <input id="contactLineHeight" type="number" step="1" placeholder="Ej: 18">
+                </div>
+              </div>
+
+              <div class="row3" style="margin-top:10px">
+                <div>
+                  <label>Color nombre</label>
+                  <input id="nameColor">
+                </div>
+                <div>
+                  <label>Color cargo</label>
+                  <input id="roleColor">
+                </div>
+                <div>
+                  <label>Color texto</label>
+                  <input id="textColor">
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Separación logo → texto (px)</label>
+                  <input id="gapLogoText" type="number" min="0">
+                </div>
+                <div>
+                  <label>Espacio títulos → texto (px)</label>
+                  <input id="gapTitleBlock" type="number" min="0">
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:10px">
+                <div>
+                  <label>Padding del logo (T,R,B,L)</label>
+                  <input id="padLogo" placeholder="Ej: 0,8,0,0">
+                </div>
+                <div>
+                  <label>Padding del texto (T,R,B,L)</label>
+                  <input id="padText" placeholder="Ej: 0,0,0,0">
+                </div>
+              </div>
+
+              <div class="help">Outlook: padding 0–12px recomendado.</div>
+            </div>
+          </div>
+
+          <div class="help">
+            Si Outlook al pegar se comporta extraño: pega primero en un correo nuevo y luego copia desde ese correo hacia la firma.
+          </div>
+        </div>
+      </div>
+
+      <!-- DERECHA -->
+      <div class="panel">
+        <div class="panelHeader">
+          <div class="h">
+            <b>Vista previa</b>
+            <small>Canvas blanco + botones de copiado</small>
+          </div>
+          <span class="badge">Compatibilidad alta</span>
+        </div>
+
+        <div class="panelBody">
+          <div class="previewTools">
+            <button class="btn btn-primary" type="button" id="btnCopyRich">Copiar firma</button>
+            <button class="btn btn-soft" type="button" id="btnCopyCode">Copiar HTML</button>
+          </div>
+
+          <div class="previewWrap" id="preview"></div>
+
+          <div class="codeArea">
+            <label style="margin-top:12px;color:var(--muted);font-size:12px">HTML generado (solo lectura)</label>
+            <textarea id="htmlOut" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Copiado ✅</div>
+
+<script>
+  // =========================
+  // CONFIG
+  // =========================
+  const API_GET  = "./api/store_get.php";
+  const API_SAVE = "./api/store_save.php";
+
+  // ⚠️ CAMBIA este token por el mismo de api/config.php
+  const STORE_TOKEN = "YrdVD7qxmncj6Cl#xBVES$ytN#EwzS";
+
+  // =========================
+  // UI refs
+  // =========================
+  const autosaveStatus = document.getElementById("autosaveStatus");
+  const dot = document.getElementById("dot");
+  const userSelect = document.getElementById("userSelect");
+  const ratioBadge = document.getElementById("ratioBadge");
+
+  const USER_FIELDS = ["fullName", "phoneDirect"];
+  const GLOBAL_FIELDS = [
+    "logoUrl","logoLock","logoW","logoH",
+    "role","phoneCentral","addr1","schedule1","schedule2",
+    "nameWeight","logoVAlign","nameSize","roleSize","textSize","titleLineHeight","contactLineHeight",
+    "nameColor","roleColor","textColor","gapLogoText","gapTitleBlock","padLogo","padText"
+  ];
+
+  // =========================
+  // Store in memory (server-backed)
+  // =========================
+  let STORE = null; // {currentUserId, global, users}
+  let saving = false;
+  let lastSavedAt = null;
+
+  function defaultsGlobal(){
+    return {
+      logoUrl: "https://www.ponceltda.cl/firma/firma@2x.png",
+      logoLock: "1",
+      logoW: "222",
+      logoH: "82",
+      role: "Asesorías Contables, Laborales y Tributarias",
+      phoneCentral: "+56222310770",
+      addr1: "Luz 2960, Of. 144 Las Condes – Santiago",
+      schedule1: "Lun a Jue de 8:30h a 18:00h",
+      schedule2: "Vie de 8:30 a 15:00h",
+      nameWeight: "700",
+      logoVAlign: "middle",
+      nameSize: "12",
+      roleSize: "12",
+      textSize: "12",
+      titleLineHeight: "14",
+      contactLineHeight: "18",
+      nameColor: "#1a3f9a",
+      roleColor: "#f57c00",
+      textColor: "#000000",
+      gapLogoText: "10",
+      gapTitleBlock: "10",
+      padLogo: "0,8,0,0",
+      padText: "0,0,0,0"
+    };
+  }
+  function defaultsUser(){ return { fullName: "Nombre Apellido", phoneDirect: "+5699999999" }; }
+  function newId(){ return "u_" + Math.random().toString(16).slice(2) + "_" + Date.now().toString(16); }
+
+  function setStatus(msg, ok=true){
+    autosaveStatus.textContent = msg;
+    dot.style.background = ok ? "var(--ok)" : "var(--danger)";
+    dot.style.boxShadow = ok ? "0 0 0 4px rgba(24,169,107,.12)" : "0 0 0 4px rgba(255,90,111,.14)";
+  }
+
+  async function apiGetStore(){
+    const res = await fetch(API_GET, {cache:"no-store"});
+    const j = await res.json().catch(() => null);
+    if(!res.ok || !j || j.ok !== true) throw new Error(j?.error || "Error al cargar");
+    return j.store;
+  }
+
+  async function apiSaveStore(store){
+    const payload = JSON.stringify(store);
+    const res = await fetch(API_SAVE, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-STORE-TOKEN": STORE_TOKEN
+      },
+      body: payload
+    });
+    const j = await res.json().catch(() => null);
+    if(!res.ok || !j || j.ok !== true) throw new Error(j?.error || "Error al guardar");
+    lastSavedAt = j.savedAt || null;
+    return true;
+  }
+
+  function normalizeStore(s){
+    // si no existe store en servidor, lo creamos en memoria (y luego guardamos)
+    if(!s || typeof s !== "object"){
+      const id = "u_demo_1";
+      return {
+        currentUserId: id,
+        global: defaultsGlobal(),
+        users: { [id]: { name:"Usuario 1", fields: defaultsUser() } }
+      };
+    }
+    s.global = { ...defaultsGlobal(), ...(s.global || {}) };
+    if(!s.users || typeof s.users !== "object") s.users = {};
+    const ids = Object.keys(s.users);
+    if(ids.length === 0){
+      const id = "u_demo_1";
+      s.users[id] = { name:"Usuario 1", fields: defaultsUser() };
+      s.currentUserId = id;
+    }
+    if(!s.currentUserId || !s.users[s.currentUserId]) s.currentUserId = Object.keys(s.users)[0];
+    for(const id of Object.keys(s.users)){
+      if(!s.users[id].fields) s.users[id].fields = {};
+      s.users[id].fields.fullName = String(s.users[id].fields.fullName ?? "");
+      s.users[id].fields.phoneDirect = String(s.users[id].fields.phoneDirect ?? "");
+      s.users[id].name = String(s.users[id].name ?? "Usuario");
+    }
+    return s;
+  }
+
+  // =========================
+  // Form helpers
+  // =========================
+  function getEl(id){ return document.getElementById(id); }
+
+  function setFieldValue(el, value){
+    if(!el) return;
+    const t = (el.type || "").toLowerCase();
+    if(t === "checkbox"){
+      el.checked = String(value ?? "") === "1" || value === true || value === "true";
+      return;
+    }
+    el.value = value ?? "";
+  }
+  function getFieldValue(el){
+    if(!el) return "";
+    const t = (el.type || "").toLowerCase();
+    if(t === "checkbox") return el.checked ? "1" : "0";
+    return String(el.value ?? "");
+  }
+
+  function applyGlobalToForm(global){
+    const g = global || {};
+    const d = defaultsGlobal();
+    for(const id of GLOBAL_FIELDS){
+      const el = getEl(id);
+      if(el) setFieldValue(el, (g[id] ?? d[id] ?? ""));
+    }
+  }
+  function applyUserToForm(userFields){
+    const u = userFields || {};
+    const d = defaultsUser();
+    for(const id of USER_FIELDS){
+      const el = getEl(id);
+      if(el) setFieldValue(el, (u[id] ?? d[id] ?? ""));
+    }
+  }
+  function readGlobalFromForm(){
+    const out = {};
+    for(const id of GLOBAL_FIELDS){
+      const el = getEl(id);
+      if(el) out[id] = getFieldValue(el);
+    }
+    return out;
+  }
+  function readUserFromForm(){
+    const out = {};
+    for(const id of USER_FIELDS){
+      const el = getEl(id);
+      if(el) out[id] = getFieldValue(el);
+    }
+    return out;
+  }
+
+  // =========================
+  // Signature builder (line-height real)
+  // =========================
+  function esc(s){
+    return String(s ?? "")
+      .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+      .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+  }
+  function safeHttpUrl(u){
+    u = String(u ?? "").trim();
+    if(!u) return "";
+    const l = u.toLowerCase();
+    if(l.startsWith("http://") || l.startsWith("https://")) return u;
+    return "";
+  }
+  function telHref(num){
+    const raw = String(num ?? "").trim();
+    if(!raw) return "";
+    const clean = raw.replace(/[^\d+]/g, "");
+    return "tel:" + clean;
+  }
+  function mapsHref(addressOnly){
+    const q = String(addressOnly ?? "").trim();
+    return "https://maps.google.com/?q=" + encodeURIComponent(q);
+  }
+  function parseTRBL(s){
+    const raw = String(s ?? "").split(",").map(x => x.trim()).filter(Boolean);
+    const nums = raw.map(x => {
+      const v = parseInt(x,10);
+      return Number.isFinite(v) ? Math.max(0,v) : 0;
+    });
+    return { t: nums[0] ?? 0, r: nums[1] ?? 0, b: nums[2] ?? 0, l: nums[3] ?? 0 };
+  }
+  function toInt(s, fallback){
+    const n = parseInt(String(s ?? ""), 10);
+    return Number.isFinite(n) ? n : fallback;
+  }
+  function clampFreeLineHeight(v, fallback){
+    const s = String(v ?? "").trim().toLowerCase();
+    if(!s) return fallback;
+    if(s === "normal") return "normal";
+    const n = parseFloat(s.replace(",", "."));
+    if(Number.isFinite(n)) return n;
+    return fallback;
+  }
+  function lhCss(v){
+    return (v === "normal") ? "normal" : `${v}px`;
+  }
+
+  function buildSignature(global, user){
+    const ff = "Arial, Helvetica, sans-serif";
+
+    const logoUrl = esc(safeHttpUrl(global.logoUrl));
+    const logoW = Math.max(1, toInt(global.logoW, 222));
+    const logoH = Math.max(1, toInt(global.logoH, 82));
+
+    const imgStyle =
+      `display:block;border:0;outline:none;text-decoration:none;` +
+      `width:${logoW}px;height:${logoH}px;` +
+      `-ms-interpolation-mode:bicubic;`;
+
+    const name = esc(user.fullName);
+    const role = esc(global.role);
+
+    const centralRaw = String(global.phoneCentral ?? "").trim();
+    const directRaw  = String(user.phoneDirect ?? "").trim();
+
+    const central = esc(centralRaw);
+    const direct  = esc(directRaw);
+
+    const addr1 = esc(global.addr1);
+    const sch1  = esc(global.schedule1);
+    const sch2  = esc(global.schedule2);
+
+    const nameColor = esc(global.nameColor);
+    const roleColor = esc(global.roleColor);
+    const textColor = esc(global.textColor);
+
+    const nameWeight = esc(global.nameWeight);
+
+    const nameSize = Math.max(8, toInt(global.nameSize, 12));
+    const roleSize = Math.max(8, toInt(global.roleSize, 12));
+    const textSize = Math.max(8, toInt(global.textSize, 12));
+
+    const titleLH = clampFreeLineHeight(global.titleLineHeight, 14);
+    const textLH  = clampFreeLineHeight(global.contactLineHeight, 18);
+
+    const gapLogoText = Math.max(0, toInt(global.gapLogoText, 10));
+    const gapTitleBlock = Math.max(0, toInt(global.gapTitleBlock, 10));
+
+    const padLogo = parseTRBL(global.padLogo);
+    const padText = parseTRBL(global.padText);
+
+    const logoVAlign = esc(global.logoVAlign || "middle");
+    const textVAlign = "middle";
+
+    const telCentralHref = esc(telHref(centralRaw));
+    const telDirectHref  = esc(telHref(directRaw));
+    const maps = esc(mapsHref(global.addr1));
+
+    const hasCentral = centralRaw.length > 0;
+    const hasDirect  = directRaw.length > 0;
+
+    const outerTableStyle = "border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;";
+    const innerTableStyle = "border-collapse:collapse;mso-table-lspace:0pt;mso-table-rspace:0pt;";
+
+    const logoTdStyle =
+      `padding:${padLogo.t}px ${padLogo.r}px ${padLogo.b}px ${padLogo.l}px;` +
+      `vertical-align:${logoVAlign};font-size:0;line-height:0;mso-line-height-rule:exactly;`;
+
+    const textTdStyle =
+      `padding:${padText.t}px ${padText.r}px ${padText.b}px ${padText.l}px;` +
+      `vertical-align:${textVAlign};`;
+
+    const rowTd = (fontSizePx, lh, color, extra="") =>
+      `font-family:${ff};font-size:${fontSizePx}px;line-height:${lhCss(lh)};mso-line-height-rule:exactly;color:${color};${extra}`;
+
+    const rows = [];
+    rows.push(`<tr><td role="presentation" style="${rowTd(nameSize, titleLH, nameColor, `font-weight:${nameWeight};`)}">${name}</td></tr>`);
+    rows.push(`<tr><td role="presentation" style="${rowTd(roleSize, titleLH, roleColor, `font-weight:700;`)}">${role}</td></tr>`);
+
+    if(gapTitleBlock > 0){
+      rows.push(`<tr><td role="presentation" style="font-size:1px;line-height:1px;mso-line-height-rule:exactly;padding-top:${gapTitleBlock}px;">&nbsp;</td></tr>`);
+    }
+
+    if(hasCentral || hasDirect){
+      let phoneHtml = "";
+      if(hasCentral){
+        phoneHtml += `<strong style="font-weight:700;">Central:</strong>&nbsp;<a href="${telCentralHref}" style="color:${textColor};text-decoration:none;">${central}</a>`;
+      }
+      if(hasCentral && hasDirect) phoneHtml += `&nbsp;&ndash;&nbsp;`;
+      if(hasDirect){
+        phoneHtml += `<strong style="font-weight:700;">Directo:</strong>&nbsp;<a href="${telDirectHref}" style="color:${textColor};text-decoration:none;">${direct}</a>`;
+      }
+      rows.push(`<tr><td role="presentation" style="${rowTd(textSize, textLH, textColor)}">${phoneHtml}</td></tr>`);
+    }
+
+    rows.push(`<tr><td role="presentation" style="${rowTd(textSize, textLH, textColor)}"><a href="${maps}" target="_blank" style="color:${textColor};text-decoration:none;">${addr1}</a></td></tr>`);
+    rows.push(`<tr><td role="presentation" style="${rowTd(textSize, textLH, textColor)}">${sch1}</td></tr>`);
+    rows.push(`<tr><td role="presentation" style="${rowTd(textSize, textLH, textColor)}">${sch2}</td></tr>`);
+
+    return (
+`<!-- Signature (robusta para Outlook/Gmail/Apple Mail) -->
+<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="${outerTableStyle}font-family:${ff};">
+  <tr>
+    <td role="presentation" valign="${logoVAlign}" style="${logoTdStyle}padding-right:${gapLogoText}px;">
+      <img src="${logoUrl}" width="${logoW}" height="${logoH}" alt="" style="${imgStyle}">
+    </td>
+
+    <td role="presentation" valign="${textVAlign}" style="${textTdStyle}">
+      <table role="presentation" border="0" cellpadding="0" cellspacing="0" style="${innerTableStyle}font-family:${ff};">
+        ${rows.join("\n")}
+      </table>
+    </td>
+  </tr>
+</table>`
+    ).trim();
+  }
+
+  // =========================
+  // Preview + copy
+  // =========================
+  function toast(msg){
+    const t = document.getElementById("toast");
+    t.textContent = msg || "Listo ✅";
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+  }
+
+  function render(){
+    const user = STORE.users[STORE.currentUserId];
+    const html = buildSignature(STORE.global, user.fields);
+    document.getElementById("preview").innerHTML = html;
+    document.getElementById("htmlOut").value = html;
+  }
+
+  async function copyRich(html){
+    try{
+      if(navigator.clipboard && window.ClipboardItem){
+        const blobHtml = new Blob([html], {type:"text/html"});
+        const blobText = new Blob([html], {type:"text/plain"});
+        await navigator.clipboard.write([new ClipboardItem({"text/html": blobHtml, "text/plain": blobText})]);
+        return true;
+      }
+    }catch(e){}
+    try{
+      const holder = document.createElement("div");
+      holder.style.position="fixed";
+      holder.style.left="-10000px";
+      holder.style.top="-10000px";
+      holder.innerHTML = html;
+      document.body.appendChild(holder);
+
+      const range = document.createRange();
+      range.selectNodeContents(holder);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      const ok = document.execCommand("copy");
+      sel.removeAllRanges();
+      document.body.removeChild(holder);
+      return ok;
+    }catch(e){
+      return false;
+    }
+  }
+
+  async function copyText(text){
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    }catch(e){}
+    try{
+      const ta = document.getElementById("htmlOut");
+      ta.focus(); ta.select();
+      return document.execCommand("copy");
+    }catch(e){
+      return false;
+    }
+  }
+
+  document.getElementById("btnCopyRich").addEventListener("click", async () => {
+    const html = document.getElementById("htmlOut").value;
+    const ok = await copyRich(html);
+    toast(ok ? "Firma copiada (HTML) ✅" : "No se pudo copiar ❌");
+  });
+  document.getElementById("btnCopyCode").addEventListener("click", async () => {
+    const html = document.getElementById("htmlOut").value;
+    const ok = await copyText(html);
+    toast(ok ? "Código HTML copiado ✅" : "No se pudo copiar ❌");
+  });
+
+  // =========================
+  // Logo proporcional
+  // =========================
+  const logoRatio = { w: 0, h: 0 };
+
+  function setLogoHDisabled(disabled){
+    const h = getEl("logoH");
+    if(!h) return;
+    h.disabled = !!disabled;
+    h.classList.toggle("disabledHint", !!disabled);
+  }
+  function updateRatioBadge(){
+    if(logoRatio.w > 0 && logoRatio.h > 0){
+      ratioBadge.textContent = `Ratio: ${logoRatio.w}×${logoRatio.h}`;
+    }else{
+      ratioBadge.textContent = "Ratio: —";
+    }
+  }
+  function getLogoLockOn(){
+    const el = getEl("logoLock");
+    return !!(el && el.checked);
+  }
+  function computeHFromW(w){
+    if(!(logoRatio.w > 0 && logoRatio.h > 0)) return null;
+    const nW = Math.max(1, parseInt(String(w || ""), 10) || 1);
+    const h = Math.round(nW * (logoRatio.h / logoRatio.w));
+    return Math.max(1, h);
+  }
+  async function loadImageNaturalSize(url){
+    url = String(url || "").trim();
+    if(!url) throw new Error("URL vacía");
+    const safe = safeHttpUrl(url);
+    if(!safe) throw new Error("URL inválida");
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || 0;
+        const h = img.naturalHeight || 0;
+        if(w > 0 && h > 0) resolve({w,h});
+        else reject(new Error("No se pudo leer tamaño"));
+      };
+      img.onerror = () => reject(new Error("No se pudo cargar imagen"));
+      img.src = safe + (safe.includes("?") ? "&" : "?") + "cb=" + Date.now();
+    });
+  }
+  async function refreshLogoRatioAndMaybeResize(){
+    try{
+      const url = getEl("logoUrl").value;
+      const size = await loadImageNaturalSize(url);
+      logoRatio.w = size.w;
+      logoRatio.h = size.h;
+      updateRatioBadge();
+
+      if(getLogoLockOn()){
+        const h = computeHFromW(getEl("logoW").value);
+        if(h != null) setFieldValue(getEl("logoH"), String(h));
+        setLogoHDisabled(true);
+      }else{
+        setLogoHDisabled(false);
+      }
+    }catch(e){
+      logoRatio.w = 0; logoRatio.h = 0;
+      updateRatioBadge();
+      setLogoHDisabled(getLogoLockOn());
+    }
+  }
+  function syncLogoSizeIfLocked(){
+    if(!getLogoLockOn()){
+      setLogoHDisabled(false);
+      return;
+    }
+    setLogoHDisabled(true);
+    const h = computeHFromW(getEl("logoW").value);
+    if(h != null) setFieldValue(getEl("logoH"), String(h));
+  }
+
+  // =========================
+  // Users UI
+  // =========================
+  function refreshUserSelect(){
+    userSelect.innerHTML = "";
+    for(const id of Object.keys(STORE.users)){
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = STORE.users[id].name || "Sin nombre";
+      if(id === STORE.currentUserId) opt.selected = true;
+      userSelect.appendChild(opt);
+    }
+  }
+
+  function setCurrentUser(id){
+    if(!STORE.users[id]) return;
+    STORE.currentUserId = id;
+    applyGlobalToForm(STORE.global);
+    applyUserToForm(STORE.users[id].fields);
+    refreshUserSelect();
+    render();
+    scheduleSave();
+  }
+
+  userSelect.addEventListener("change", () => setCurrentUser(userSelect.value));
+
+  document.getElementById("btnNewUser").addEventListener("click", () => {
+    const name = (prompt("Nombre del usuario:", "Usuario nuevo") || "").trim();
+    if(!name) return;
+
+    const id = newId();
+    STORE.users[id] = { name, fields: defaultsUser() };
+    STORE.currentUserId = id;
+
+    refreshUserSelect();
+    applyUserToForm(STORE.users[id].fields);
+    render();
+    scheduleSave(true);
+    setStatus(`Creado: ${name} · Guardando…`);
+  });
+
+  document.getElementById("btnRenameUser").addEventListener("click", () => {
+    const current = STORE.users[STORE.currentUserId];
+    if(!current) return;
+
+    const name = (prompt("Nuevo nombre del usuario:", current.name || "Usuario") || "").trim();
+    if(!name) return;
+
+    current.name = name;
+    refreshUserSelect();
+    scheduleSave(true);
+  });
+
+  document.getElementById("btnDeleteUser").addEventListener("click", () => {
+    const ids = Object.keys(STORE.users);
+    if(ids.length <= 1){
+      alert("No puedes eliminar el último usuario. Crea otro antes.");
+      return;
+    }
+    const current = STORE.users[STORE.currentUserId];
+    const ok = confirm(`¿Eliminar "${current?.name || "Usuario"}"? No se puede deshacer.`);
+    if(!ok) return;
+
+    delete STORE.users[STORE.currentUserId];
+    STORE.currentUserId = Object.keys(STORE.users)[0];
+
+    refreshUserSelect();
+    applyUserToForm(STORE.users[STORE.currentUserId].fields);
+    render();
+    scheduleSave(true);
+  });
+
+  document.getElementById("btnResetUser").addEventListener("click", () => {
+    const current = STORE.users[STORE.currentUserId];
+    if(!current) return;
+
+    const ok = confirm(`¿Restablecer Nombre/Directo de "${current.name}"?`);
+    if(!ok) return;
+
+    current.fields = defaultsUser();
+    applyUserToForm(current.fields);
+    render();
+    scheduleSave(true);
+  });
+
+  // =========================
+  // Live preview + server autosave
+  // =========================
+  let timer = null;
+
+  function collectFormToStore(){
+    STORE.global = readGlobalFromForm();
+    const current = STORE.users[STORE.currentUserId];
+    if(current) current.fields = readUserFromForm();
+  }
+
+  async function saveNow(){
+    if(saving) return;
+    saving = true;
+    try{
+      setStatus("Guardando…");
+      await apiSaveStore(STORE);
+      setStatus(`Guardado OK${lastSavedAt ? " · " + lastSavedAt : ""}`);
+    }catch(e){
+      setStatus("Error al guardar (server)", false);
+    }finally{
+      saving = false;
+    }
+  }
+
+  function scheduleSave(force=false){
+    if(timer) clearTimeout(timer);
+    timer = setTimeout(() => saveNow(), force ? 50 : 300);
+  }
+
+  function onChangeAny(){
+    collectFormToStore();
+    syncLogoSizeIfLocked();
+    render();
+    scheduleSave();
+  }
+
+  for(const id of GLOBAL_FIELDS){
+    const el = getEl(id);
+    if(el){ el.addEventListener("input", onChangeAny); el.addEventListener("change", onChangeAny); }
+  }
+  for(const id of USER_FIELDS){
+    const el = getEl(id);
+    if(el){ el.addEventListener("input", onChangeAny); el.addEventListener("change", onChangeAny); }
+  }
+
+  getEl("logoUrl").addEventListener("change", async () => { await refreshLogoRatioAndMaybeResize(); onChangeAny(); });
+  getEl("logoLock").addEventListener("change", () => { syncLogoSizeIfLocked(); onChangeAny(); });
+  getEl("logoW").addEventListener("input", () => { syncLogoSizeIfLocked(); onChangeAny(); });
+
+  // Tabs
+  const tabs = Array.from(document.querySelectorAll(".tab"));
+  const panels = Array.from(document.querySelectorAll(".tabContent"));
+  function activateTab(tabId){
+    tabs.forEach(t => t.classList.toggle("active", t.dataset.tab === tabId));
+    panels.forEach(p => p.classList.toggle("active", p.id === tabId));
+  }
+  tabs.forEach(t => t.addEventListener("click", () => activateTab(t.dataset.tab)));
+
+  // Init
+  (async function init(){
+    try{
+      setStatus("Cargando…");
+      const serverStore = await apiGetStore();
+      STORE = normalizeStore(serverStore);
+
+      refreshUserSelect();
+      applyGlobalToForm(STORE.global);
+      applyUserToForm(STORE.users[STORE.currentUserId].fields);
+
+      await refreshLogoRatioAndMaybeResize();
+      render();
+
+      setStatus("Listo · Guardado en servidor");
+      // si el servidor no tenía store, lo guardamos una vez
+      if(!serverStore) scheduleSave(true);
+    }catch(e){
+      setStatus("No se pudo cargar (server)", false);
+      alert("Error cargando desde el servidor: " + (e?.message || "desconocido"));
+    }
+  })();
+</script>
+</body>
+</html>
