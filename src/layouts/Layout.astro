@@ -4,22 +4,98 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
+  canonicalPath?: string;
 }
 
 const {
-  title = 'Torobyte | Soporte TI, Ciberseguridad, Cloud y Torobyte Remoto',
-  description = 'Torobyte: servicios informáticos corporativos en Chile. Continuidad operativa, soporte prioritario, Torobyte Remoto, redes y fibra óptica, cloud VPS, respaldos 24/7 y software a medida.',
+  title = 'Torobyte | Soporte TI, Ciberseguridad, Cloud y Torobyte Remoto en Chile',
+  description = 'Servicios Informáticos Torobyte Ltda.: soporte TI empresarial en Santiago y Chillán, software propio Torobyte Remoto, redes y fibra óptica, cloud VPS, respaldos 24/7 cifrados y desarrollo de software a medida.',
+  noindex = false,
+  canonicalPath,
 } = Astro.props;
+
+const path = canonicalPath ?? Astro.url.pathname;
+const canonicalUrl = new URL(path, 'https://torobyte.com').toString();
+const ogImage = 'https://torobyte.com/images/mascota/mascota-exito.png';
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfessionalService',
+  name: 'Servicios Informáticos Torobyte Ltda.',
+  alternateName: 'Torobyte',
+  url: 'https://torobyte.com',
+  logo: 'https://torobyte.com/images/brand/logo-negro.png',
+  image: ogImage,
+  description,
+  email: 'info@torobyte.com',
+  telephone: '+56 22 840 0444',
+  areaServed: [
+    { '@type': 'City', name: 'Santiago' },
+    { '@type': 'City', name: 'Chillán' },
+    { '@type': 'Country', name: 'Chile' },
+  ],
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Santiago - Chillán',
+    addressCountry: 'CL',
+  },
+  sameAs: [
+    'https://www.facebook.com/torobyte',
+    'https://cl.linkedin.com/company/servicios-informaticos-torobyte-limitada',
+    'https://twitter.com/torobyteltda',
+    'https://remoto.torobyte.com',
+  ],
+  hasOfferCatalog: {
+    '@type': 'OfferCatalog',
+    name: 'Servicios Informáticos Corporativos',
+    itemListElement: [
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Soporte y asesoría computacional empresarial' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Torobyte Remoto – Software propio de soporte remoto y RMM' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Diseño de sitios web corporativos' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Redes empresariales y fibra óptica' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Hosting empresa, Cloud VPS y VPN privada' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Backups remotos 24/7 con cifrado AES-256' } },
+      { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Desarrollo de software a medida (PHP, Java, C#, React, SQL, FoxPro, COBOL)' } },
+    ],
+  },
+};
 ---
 
 <!doctype html>
-<html lang="es" data-theme="dark">
+<html lang="es-CL" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
+    <meta name="theme-color" content="#0a0a0c" />
+    <meta name="geo.region" content="CL" />
+    <meta name="geo.placename" content="Santiago, Chillán" />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/png" href="/images/brand/logo-solo-toro.png" />
+
+    <!-- Open Graph / WhatsApp / LinkedIn / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content="Torobyte" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImage} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@torobyteltda" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    {!noindex && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

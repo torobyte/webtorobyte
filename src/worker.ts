@@ -571,11 +571,37 @@ async function handleContact(request: Request, env: Env): Promise<Response> {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
+
+    // 301 redirect www.torobyte.com -> torobyte.com for canonical SEO
+    if (url.hostname === 'www.torobyte.com') {
+      url.hostname = 'torobyte.com';
+      return Response.redirect(url.toString(), 301);
+    }
+
     if (url.pathname === '/api/contact') return handleContact(request, env);
     if (url.pathname === '/api/admin/login') return handleAdminLogin(request, env);
     if (url.pathname === '/api/admin/logout') return handleAdminLogout();
     if (url.pathname === '/api/admin/content') return handleAdminLoad(request, env);
     if (url.pathname === '/api/admin/save') return handleAdminSave(request, env);
-    return env.ASSETS.fetch(request);
+
+    const response = await env.ASSETS.fetch(request);
+
+    // Prevent indexing of *.workers.dev preview domain, /admin, and email signature folders
+    const shouldNoIndex =
+      url.hostname.endsWith('.workers.dev') ||
+      url.pathname.startsWith('/admin') ||
+      url.pathname.startsWith('/firma');
+
+    if (shouldNoIndex) {
+      const headers = new Headers(response.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
+    }
+
+    return response;
   },
 };

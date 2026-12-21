@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+Disallow: /firma/
+Disallow: /firmas/
+Disallow: /firmatoro/
+
+Sitemap: https://torobyte.com/sitemap.xml
